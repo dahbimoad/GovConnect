@@ -1,0 +1,68 @@
+// GovConnect Prisma Schema
+// Starting with User models for Clerk integration
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+
+enum UserTier {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String   @unique
+  firstName String?
+  lastName  String?
+  
+  role      UserRole @default(USER)
+  tier      UserTier @default(FREE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contactUnlocks ContactUnlock[]
+  dailyUsage     DailyUsage[]
+
+  @@index([clerkId])
+  @@map("users")
+}
+
+model DailyUsage {
+  id           String   @id @default(cuid())
+  userId       String
+  date         DateTime @db.Date
+  unlockCount  Int      @default(0)
+  
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@unique([userId, date])
+  @@map("daily_usage")
+}
+
+model ContactUnlock {
+  id         String   @id @default(cuid())
+  userId     String
+  contactId  String
+  unlockedAt DateTime @default(now())
+  
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, contactId])
+  @@map("contact_unlocks")
+}
