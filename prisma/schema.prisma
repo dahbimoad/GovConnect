@@ -69,7 +69,53 @@ model ContactUnlock {
   unlockedAt DateTime @default(now())
   
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contact    Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
   
   @@unique([userId, contactId])
+  @@index([userId])
+  @@index([contactId])
   @@map("contact_unlocks")
+}
+
+model Agency {
+  id         String   @id @default(cuid())
+  name       String
+  state      String
+  stateCode  String?
+  type       String   // City, County, etc.
+  population Int?
+  county     String?
+  website    String?
+  phone      String?
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  contacts   Contact[]
+  
+  @@index([state])
+  @@index([type])
+  @@index([county])
+  @@map("agencies")
+}
+
+model Contact {
+  id         String   @id @default(cuid())
+  agencyId   String
+  firstName  String
+  lastName   String
+  email      String
+  phone      String?
+  title      String?
+  department String?
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  agency     Agency         @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  unlocks    ContactUnlock[]
+  
+  @@index([agencyId])
+  @@index([email])
+  @@map("contacts")
 }
