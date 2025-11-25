@@ -5,25 +5,7 @@ import { requireDbUser } from '@/lib/auth/user';
 import { TIER_LIMITS } from '@/lib/config/env';
 import { UserTier } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
-
-// Helper functions
-function createErrorResponse<T>(error: string): ActionsResponse<T> {
-  return {
-    status: 'ERROR',
-    statusCode: 400,
-    message: error,
-    data: null,
-  };
-}
-
-function createSuccessResponse<T>(data: T): ActionsResponse<T> {
-  return {
-    status: 'SUCCESS',
-    statusCode: 200,
-    message: 'Success',
-    data,
-  };
-}
+import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 
 /**
  * Get today's date in YYYY-MM-DD format (UTC)
