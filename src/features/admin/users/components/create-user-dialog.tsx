@@ -27,8 +27,6 @@ import { useCreateUser } from '../hooks/use-users';
 export function CreateUserDialog() {
     const [open, setOpen] = useState(false);
     const [email, setEmail] = useState('');
-    const [firstName, setFirstName] = useState('');
-    const [lastName, setLastName] = useState('');
     const [role, setRole] = useState<UserRole>(UserRole.USER);
     const [tier, setTier] = useState<UserTier>(UserTier.FREE);
 
@@ -40,8 +38,8 @@ export function CreateUserDialog() {
         createUserMutation.mutate(
             {
                 email,
-                firstName,
-                lastName,
+                firstName: '',
+                lastName: '',
                 role,
                 tier,
             },
@@ -50,8 +48,6 @@ export function CreateUserDialog() {
                     setOpen(false);
                     // Reset form
                     setEmail('');
-                    setFirstName('');
-                    setLastName('');
                     setRole(UserRole.USER);
                     setTier(UserTier.FREE);
                 },
@@ -72,7 +68,7 @@ export function CreateUserDialog() {
                     <DialogHeader>
                         <DialogTitle>Create New User</DialogTitle>
                         <DialogDescription>
-                            Add a new user and send them an invitation email.
+                            Send an invitation email. User will provide their name and password when accepting.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
@@ -86,28 +82,6 @@ export function CreateUserDialog() {
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
                             />
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="grid gap-2">
-                                <Label htmlFor="firstName">First Name *</Label>
-                                <Input
-                                    id="firstName"
-                                    placeholder="John"
-                                    value={firstName}
-                                    onChange={(e) => setFirstName(e.target.value)}
-                                    required
-                                />
-                            </div>
-                            <div className="grid gap-2">
-                                <Label htmlFor="lastName">Last Name *</Label>
-                                <Input
-                                    id="lastName"
-                                    placeholder="Doe"
-                                    value={lastName}
-                                    onChange={(e) => setLastName(e.target.value)}
-                                    required
-                                />
-                            </div>
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="role">Role</Label>
