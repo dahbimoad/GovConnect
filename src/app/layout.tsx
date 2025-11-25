@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import ReactQueryProvider from '@/lib/providers/react-query-provider';
+import { ThemeProvider } from '@/lib/providers/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { ClerkProvider } from '@clerk/nextjs';
 
@@ -32,10 +33,17 @@ export default function RootLayout({
                 <body
                     className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans`}
                 >
-                    <ReactQueryProvider>
-                        {children}
-                        <Toaster richColors position="top-center" closeButton />
-                    </ReactQueryProvider>
+                    <ThemeProvider
+                        attribute="class"
+                        defaultTheme="system"
+                        enableSystem
+                        disableTransitionOnChange
+                    >
+                        <ReactQueryProvider>
+                            {children}
+                            <Toaster richColors position="top-center" closeButton />
+                        </ReactQueryProvider>
+                    </ThemeProvider>
                 </body>
             </html>
         </ClerkProvider>
