@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { UpgradeModal } from '@/components/upgrade-modal';
 import { useContacts, useUnlockContact } from '../hooks/use-contacts';
-import { obfuscateEmail, obfuscatePhone } from '../types/contact.types';
+import { obfuscateEmail, obfuscatePhone } from '../utils/contact-utils';
 import { cn } from '@/lib/utils';
 import { useDbUser } from '@/hooks/use-db-user';
 import { upgradeUserTier } from '@/features/usage/actions/usage';

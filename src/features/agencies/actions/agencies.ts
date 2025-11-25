@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { requireDbUser } from '@/lib/auth/user';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import type { Agency } from '@prisma/client';
+import type { AgencyWithContactCount } from '../types/agency.types';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 
 export interface GetAgenciesParams {
