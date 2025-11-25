@@ -131,18 +131,6 @@ export async function getAgencyDetails(
     population: number | null;
     county: string | null;
     website: string | null;
-    phone: string | null;
-    mailingAddress: string | null;
-    physicalAddress: string | null;
-    totalSchools: number | null;
-    totalStudents: number | null;
-    gradeSpan: string | null;
-    studentTeacherRatio: number | null;
-    locale: string | null;
-    csaCbsa: string | null;
-    domainName: string | null;
-    supervisoryUnion: string | null;
-    status: string | null;
     createdAt: Date;
     updatedAt: Date;
   };

@@ -86,24 +86,6 @@ model Agency {
   population        Int?
   county            String?
   website           String?
-  phone             String?
-  
-  // Address fields
-  mailingAddress    String?  @map("mailing_address") @db.Text
-  physicalAddress   String?  @map("physical_address") @db.Text
-  
-  // Education-related fields (if applicable)
-  totalSchools      Int?     @map("total_schools")
-  totalStudents     Int?     @map("total_students")
-  gradeSpan         String?  @map("grade_span")
-  studentTeacherRatio Float? @map("student_teacher_ratio")
-  
-  // Classification fields
-  locale            String?
-  csaCbsa           String?  @map("csa_cbsa")
-  domainName        String?  @map("domain_name")
-  supervisoryUnion  String?  @map("supervisory_union")
-  status            String?  @default("active")
   
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
@@ -113,7 +95,6 @@ model Agency {
   @@index([state])
   @@index([type])
   @@index([county])
-  @@index([status])
   @@map("agencies")
 }
 

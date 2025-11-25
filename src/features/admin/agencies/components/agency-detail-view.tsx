@@ -4,16 +4,10 @@ import { useAgencyDetails } from '../hooks/use-admin-agencies';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Separator } from '@/components/ui/separator';
 import {
-  Building2,
   MapPin,
-  Phone,
   Globe,
   Users2,
-  GraduationCap,
-  School,
-  TrendingUp,
   Mail,
   Briefcase,
   User,
@@ -46,7 +40,15 @@ export function AgencyDetailView({ agencyId }: AgencyDetailViewProps) {
     );
   }
 
-  const { agency, contacts } = response.data;
+  const { agency, contacts } = response.data || { agency: null, contacts: [] };
+  
+  if (!agency) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <p className="text-muted-foreground">Agency not found</p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -63,36 +65,43 @@ export function AgencyDetailView({ agencyId }: AgencyDetailViewProps) {
                 {agency.county && ` • ${agency.county} County`}
               </CardDescription>
             </div>
-            <div className="flex gap-2">
-              <Badge variant="outline" className="text-sm">
-                {agency.type}
-              </Badge>
-              {agency.status && (
-                <Badge
-                  variant={agency.status === 'Active' ? 'default' : 'secondary'}
-                  className="text-sm"
-                >
-                  {agency.status}
-                </Badge>
-              )}
-            </div>
+            <Badge variant="outline" className="text-sm">
+              {agency.type}
+            </Badge>
           </div>
         </CardHeader>
       </Card>
 
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Contact Information */}
+        {/* Basic Information */}
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Phone className="h-5 w-5" />
-              Contact Information
+              <MapPin className="h-5 w-5" />
+              Basic Information
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {agency.phone && (
-              <InfoRow icon={Phone} label="Phone" value={agency.phone} />
+            <InfoRow icon={MapPin} label="State" value={agency.state} />
+            {agency.stateCode && (
+              <InfoRow icon={MapPin} label="State Code" value={agency.stateCode} />
             )}
+            {agency.county && (
+              <InfoRow icon={MapPin} label="County" value={agency.county} />
+            )}
+            <InfoRow icon={Users2} label="Type" value={agency.type} />
+          </CardContent>
+        </Card>
+
+        {/* Contact & Demographics */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Users2 className="h-5 w-5" />
+              Contact & Demographics
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
             {agency.website && (
               <InfoRow
                 icon={Globe}
@@ -101,35 +110,6 @@ export function AgencyDetailView({ agencyId }: AgencyDetailViewProps) {
                 isLink
               />
             )}
-            {agency.domainName && (
-              <InfoRow icon={Globe} label="Domain" value={agency.domainName} />
-            )}
-            {agency.mailingAddress && (
-              <InfoRow
-                icon={MapPin}
-                label="Mailing Address"
-                value={agency.mailingAddress}
-              />
-            )}
-            {agency.physicalAddress && (
-              <InfoRow
-                icon={MapPin}
-                label="Physical Address"
-                value={agency.physicalAddress}
-              />
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Demographics */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Users2 className="h-5 w-5" />
-              Demographics
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
             {agency.population !== null && (
               <InfoRow
                 icon={Users2}
@@ -137,68 +117,11 @@ export function AgencyDetailView({ agencyId }: AgencyDetailViewProps) {
                 value={agency.population.toLocaleString()}
               />
             )}
-            {agency.locale && (
-              <InfoRow icon={MapPin} label="Locale" value={agency.locale} />
-            )}
-            {agency.csaCbsa && (
-              <InfoRow icon={TrendingUp} label="CSA/CBSA" value={agency.csaCbsa} />
-            )}
-            {agency.supervisoryUnion && (
-              <InfoRow
-                icon={Building2}
-                label="Supervisory Union"
-                value={agency.supervisoryUnion}
-              />
+            {!agency.website && agency.population === null && (
+              <p className="text-sm text-muted-foreground">No additional information available</p>
             )}
           </CardContent>
         </Card>
-
-        {/* Education Statistics */}
-        {(agency.totalSchools !== null ||
-          agency.totalStudents !== null ||
-          agency.gradeSpan ||
-          agency.studentTeacherRatio !== null) && (
-          <Card className="md:col-span-2">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <GraduationCap className="h-5 w-5" />
-                Education Statistics
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {agency.totalSchools !== null && (
-                  <StatCard
-                    icon={School}
-                    label="Total Schools"
-                    value={agency.totalSchools.toLocaleString()}
-                  />
-                )}
-                {agency.totalStudents !== null && (
-                  <StatCard
-                    icon={Users2}
-                    label="Total Students"
-                    value={agency.totalStudents.toLocaleString()}
-                  />
-                )}
-                {agency.gradeSpan && (
-                  <StatCard
-                    icon={GraduationCap}
-                    label="Grade Span"
-                    value={agency.gradeSpan}
-                  />
-                )}
-                {agency.studentTeacherRatio !== null && (
-                  <StatCard
-                    icon={TrendingUp}
-                    label="Student/Teacher Ratio"
-                    value={`${agency.studentTeacherRatio.toFixed(1)}:1`}
-                  />
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        )}
       </div>
 
       {/* Contacts Section */}
@@ -230,7 +153,7 @@ export function AgencyDetailView({ agencyId }: AgencyDetailViewProps) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {contacts.map((contact) => (
+                  {contacts.map((contact: { id: string; firstName: string; lastName: string; email: string; phone: string | null; title: string | null; department: string | null }) => (
                     <TableRow key={contact.id}>
                       <TableCell>
                         <div className="flex items-center gap-2">
@@ -269,13 +192,7 @@ export function AgencyDetailView({ agencyId }: AgencyDetailViewProps) {
                       </TableCell>
                       <TableCell>
                         {contact.phone ? (
-                          <a
-                            href={`tel:${contact.phone}`}
-                            className="text-sm text-primary hover:underline flex items-center gap-1.5"
-                          >
-                            <Phone className="h-3.5 w-3.5" />
-                            {contact.phone}
-                          </a>
+                          <span className="text-sm">{contact.phone}</span>
                         ) : (
                           <span className="text-sm text-muted-foreground">—</span>
                         )}
@@ -335,35 +252,13 @@ function InfoRow({
   );
 }
 
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-center gap-3 p-4 border rounded-lg bg-muted/30">
-      <div className="p-2 rounded-md bg-primary/10">
-        <Icon className="h-5 w-5 text-primary" />
-      </div>
-      <div>
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-lg font-semibold">{value}</p>
-      </div>
-    </div>
-  );
-}
-
 function LoadingSkeleton() {
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
           <Skeleton className="h-8 w-[400px]" />
-          <Skeleton className="h-5 w-[300px]" />
+          <Skeleton className="h-5 w-[300px] mt-2" />
         </CardHeader>
       </Card>
       <div className="grid gap-6 md:grid-cols-2">
@@ -391,4 +286,3 @@ function LoadingSkeleton() {
     </div>
   );
 }
-
