@@ -4,8 +4,8 @@
 // - getRemainingUnlocks(userId: string, tier: UserTier)
 // - resetDailyUsage() - cron job to reset at midnight
 
-import { UserTier } from "@/lib/types/user.type";
-import { TIER_LIMITS as ENV_TIER_LIMITS } from "@/lib/config/env";
+import { UserTier } from '@/lib/types/user.type';
+import { TIER_LIMITS as ENV_TIER_LIMITS } from '@/lib/config/env';
 
 // Daily limits per tier (from environment variables)
 export const TIER_LIMITS: Record<UserTier, number> = {

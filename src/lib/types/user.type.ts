@@ -1,25 +1,20 @@
-// GovConnect User Roles (Admin vs Regular User)
-export enum UserRole {
-  ADMIN = "admin",
-  USER = "user",
+// Re-export Prisma types as single source of truth
+import type { User } from '@prisma/client';
+import { UserRole, UserTier } from '@prisma/client';
+
+// Re-export User type and enums
+export type { User };
+export { UserRole, UserTier };
+
+// Type guard to check if a string is a valid UserRole
+export function isValidUserRole(role: string): role is UserRole {
+  return ['ADMIN', 'USER'].includes(role);
 }
 
-// GovConnect Subscription Tiers
-export enum UserTier {
-  FREE = "free",
-  PRO = "pro",
-  ENTERPRISE = "enterprise",
+// Type guard to check if a string is a valid UserTier
+export function isValidUserTier(tier: string): tier is UserTier {
+  return ['FREE', 'PRO', 'ENTERPRISE'].includes(tier);
 }
-
-// Basic user profile (will be extended with Clerk data)
-export type UserProfile = {
-  id: string;
-  email: string;
-  firstName?: string;
-  lastName?: string;
-  tier: UserTier;
-  role: UserRole;
-};
 
 // Daily usage tracking
 export type UserUsage = {
@@ -27,4 +22,11 @@ export type UserUsage = {
   date: string;
   contactsUnlocked: number;
   limit: number;
+};
+
+// User with daily usage information included
+export type UserWithUsage = User & {
+  todayUsage: number;
+  dailyLimit: number;
+  remainingUnlocks: number;
 };
