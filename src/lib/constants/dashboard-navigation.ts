@@ -1,7 +1,7 @@
 import { LayoutDashboard, Building2, Users, Settings } from 'lucide-react';
 import { TabInterface } from '../types/tab.interface';
+import { UserRole } from '../types/user.type';
 
-// TODO: Update navigation when implementing features
 export const DASHBOARD_NAVIGATION: TabInterface[] = [
     {
         title: 'Dashboard',
@@ -17,6 +17,33 @@ export const DASHBOARD_NAVIGATION: TabInterface[] = [
         title: 'Contacts',
         url: '/contacts',
         icon: Users,
+    },
+    {
+        title: 'Settings',
+        url: '/settings',
+        icon: Settings,
+    },
+];
+
+// Admin users see different routes via dynamic routing
+export const ADMIN_DASHBOARD_NAVIGATION: TabInterface[] = [
+    {
+        title: 'Admin Dashboard',
+        url: '/admin/dashboard',
+        icon: LayoutDashboard,
+        roles: [UserRole.ADMIN],
+    },
+    {
+        title: 'All Agencies',
+        url: '/admin/agencies',
+        icon: Building2,
+        roles: [UserRole.ADMIN],
+    },
+    {
+        title: 'All Contacts',
+        url: '/admin/contacts',
+        icon: Users,
+        roles: [UserRole.ADMIN],
     },
     {
         title: 'Settings',

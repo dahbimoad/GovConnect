@@ -3,6 +3,7 @@ import AppSidebar from '@/components/app-sidebar';
 import DashboardHeader from '@/components/dashboard-header';
 import { getOrCreateDbUser } from '@/lib/auth/user';
 import { redirect } from 'next/navigation';
+import { UserRole } from '@/lib/types/user.type';
 
 export default async function DashboardLayout({
     children,

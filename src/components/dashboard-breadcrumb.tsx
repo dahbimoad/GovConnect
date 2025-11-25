@@ -15,8 +15,9 @@ import {
     BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { Skeleton } from '@/components/ui/skeleton';
-import { DASHBOARD_NAVIGATION } from '@/lib/constants/dashboard-navigation';
+import { DASHBOARD_NAVIGATION, ADMIN_DASHBOARD_NAVIGATION } from '@/lib/constants/dashboard-navigation';
 import { TabInterface } from '@/lib/types/tab.interface';
+import { UserRole } from '@/lib/types/user.type';
 
 // Breadcrumb skeleton component
 const BreadcrumbSkeleton = () => {
@@ -121,10 +122,13 @@ export default function DashboardBreadcrumb() {
     const tabs = useMemo(() => {
         if (!mounted || isLoading || !user) return [];
         
-        return DASHBOARD_NAVIGATION.filter((item) => {
-            if (!item.roles) return true;
-            return item.roles.includes(user.role);
-        });
+        // Admin gets admin navigation
+        if (user.role === UserRole.ADMIN) {
+            return ADMIN_DASHBOARD_NAVIGATION;
+        }
+        
+        // Regular users get standard navigation
+        return DASHBOARD_NAVIGATION;
     }, [mounted, isLoading, user]);
 
     const pathSegments = useMemo(

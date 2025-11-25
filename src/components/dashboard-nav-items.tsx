@@ -1,11 +1,12 @@
 'use client';
 
+import { useMemo } from 'react';
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useDbUser } from '@/hooks/use-db-user';
 
-import { DASHBOARD_NAVIGATION } from '@/lib/constants/dashboard-navigation';
+import { DASHBOARD_NAVIGATION, ADMIN_DASHBOARD_NAVIGATION } from '@/lib/constants/dashboard-navigation';
 import { cn } from '@/lib/utils';
 import { UserRole } from '@/lib/types/user.type';
 import {
@@ -25,13 +26,18 @@ export default function DashboardNavItems() {
     const { pending } = useLinkStatus();
     const pathname = usePathname();
 
-    // Filter tabs based on user role
-    const tabs = DASHBOARD_NAVIGATION.filter((item) => {
-        if (!item.roles) return true;
-        if (isLoading || !user) return false;
-
-        return item.roles.includes(user.role);
-    });
+    // Show different navigation based on role
+    const tabs = useMemo(() => {
+        if (isLoading || !user) return [];
+        
+        // Admin gets admin navigation
+        if (user.role === UserRole.ADMIN) {
+            return ADMIN_DASHBOARD_NAVIGATION;
+        }
+        
+        // Regular users get standard navigation
+        return DASHBOARD_NAVIGATION;
+    }, [user, isLoading]);
 
     return (
         tabs &&
