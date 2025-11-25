@@ -9,13 +9,13 @@ import { UserRole, UserTier } from '@/lib/types/user.type';
  */
 export async function getCurrentUser() {
     const { userId } = await auth();
-    
+
     if (!userId) {
         return null;
     }
 
     const clerkUser = await currentUser();
-    
+
     if (!clerkUser) {
         return null;
     }
@@ -29,14 +29,42 @@ export async function getCurrentUser() {
  */
 export async function getOrCreateDbUser() {
     const clerkUser = await getCurrentUser();
-    
+
     if (!clerkUser) {
         return null;
     }
 
-    // Check if user exists in database
-    let dbUser = await prisma.user.findUnique({
+    // Map role from metadata if valid
+    let role = UserRole.USER;
+    if (
+        clerkUser.publicMetadata?.role &&
+        Object.values(UserRole).includes(
+            clerkUser.publicMetadata.role as UserRole
+        )
+    ) {
+        role = clerkUser.publicMetadata.role as UserRole;
+    }
+
+    // Use upsert to handle race conditions atomically
+    const dbUser = await prisma.user.upsert({
         where: { clerkId: clerkUser.id },
+        update: {
+            // Optional: Update user details on login if needed
+            email: clerkUser.emailAddresses[0]?.emailAddress || '',
+            firstName: clerkUser.firstName,
+            lastName: clerkUser.lastName,
+            // We only update role if it's explicitly set in metadata,
+            // otherwise we keep the existing DB role to avoid overwriting admin changes
+            ...(clerkUser.publicMetadata?.role ? { role } : {}),
+        },
+        create: {
+            clerkId: clerkUser.id,
+            email: clerkUser.emailAddresses[0]?.emailAddress || '',
+            firstName: clerkUser.firstName,
+            lastName: clerkUser.lastName,
+            tier: UserTier.FREE,
+            role: role,
+        },
         include: {
             dailyUsage: {
                 where: {
@@ -47,23 +75,6 @@ export async function getOrCreateDbUser() {
         },
     });
 
-    // Create user if doesn't exist
-    if (!dbUser) {
-        dbUser = await prisma.user.create({
-            data: {
-                clerkId: clerkUser.id,
-                email: clerkUser.emailAddresses[0]?.emailAddress || '',
-                firstName: clerkUser.firstName,
-                lastName: clerkUser.lastName,
-                tier: UserTier.FREE,
-                role: UserRole.USER,
-            },
-            include: {
-                dailyUsage: true,
-            },
-        });
-    }
-
     return dbUser;
 }
 
@@ -73,9 +84,20 @@ export async function getOrCreateDbUser() {
  */
 export async function syncUserToDb(clerkUserId: string) {
     const clerkUser = await currentUser();
-    
+
     if (!clerkUser || clerkUser.id !== clerkUserId) {
         return null;
+    }
+
+    // Map role from metadata if valid
+    let role = UserRole.USER;
+    if (
+        clerkUser.publicMetadata?.role &&
+        Object.values(UserRole).includes(
+            clerkUser.publicMetadata.role as UserRole
+        )
+    ) {
+        role = clerkUser.publicMetadata.role as UserRole;
     }
 
     const dbUser = await prisma.user.upsert({
@@ -84,6 +106,8 @@ export async function syncUserToDb(clerkUserId: string) {
             email: clerkUser.emailAddresses[0]?.emailAddress || '',
             firstName: clerkUser.firstName,
             lastName: clerkUser.lastName,
+            // Update role if present in metadata
+            ...(clerkUser.publicMetadata?.role ? { role } : {}),
         },
         create: {
             clerkId: clerkUserId,
@@ -91,7 +115,7 @@ export async function syncUserToDb(clerkUserId: string) {
             firstName: clerkUser.firstName,
             lastName: clerkUser.lastName,
             tier: UserTier.FREE,
-            role: UserRole.USER,
+            role: role,
         },
     });
 
@@ -104,11 +128,11 @@ export async function syncUserToDb(clerkUserId: string) {
  */
 export async function requireAuth() {
     const { userId } = await auth();
-    
+
     if (!userId) {
         throw new Error('Unauthorized - Please sign in');
     }
-    
+
     return userId;
 }
 
@@ -118,10 +142,10 @@ export async function requireAuth() {
  */
 export async function requireDbUser() {
     const dbUser = await getOrCreateDbUser();
-    
+
     if (!dbUser) {
         throw new Error('User not found');
     }
-    
+
     return dbUser;
 }

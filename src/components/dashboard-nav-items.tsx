@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
+import { useDbUser } from '@/hooks/use-db-user';
 
 import { DASHBOARD_NAVIGATION } from '@/lib/constants/dashboard-navigation';
-import { TabInterface } from '@/lib/types/tab.interface';
 import { cn } from '@/lib/utils';
+import { UserRole } from '@/lib/types/user.type';
 import {
     SidebarMenuButton,
     SidebarMenuItem,
@@ -20,20 +20,18 @@ import {
     CollapsibleTrigger,
 } from './ui/collapsible';
 
-// TODO: Replace with Clerk authentication
 export default function DashboardNavItems() {
-    const [tabs, setTabs] = useState<TabInterface[] | null>(null);
-
-    // navigation hook
+    const { data: user, isLoading } = useDbUser();
     const { pending } = useLinkStatus();
-
     const pathname = usePathname();
 
-    useEffect(() => {
-        // TODO: Replace with Clerk role checking
-        // For now, just use dashboard navigation
-        setTabs(DASHBOARD_NAVIGATION);
-    }, []);
+    // Filter tabs based on user role
+    const tabs = DASHBOARD_NAVIGATION.filter((item) => {
+        if (!item.roles) return true;
+        if (isLoading || !user) return false;
+
+        return item.roles.includes(user.role);
+    });
 
     return (
         tabs &&
@@ -74,15 +72,15 @@ export default function DashboardNavItems() {
                                                     className={cn(
                                                         'size-4',
                                                         pathname ===
-                                                            child.url &&
-                                                            'text-brand'
+                                                        child.url &&
+                                                        'text-brand'
                                                     )}
                                                 />
                                                 <span
                                                     className={cn(
                                                         pathname ===
-                                                            child.url &&
-                                                            'text-brand'
+                                                        child.url &&
+                                                        'text-brand'
                                                     )}
                                                 >
                                                     {child.title}

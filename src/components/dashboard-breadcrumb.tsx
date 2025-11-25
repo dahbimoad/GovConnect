@@ -4,6 +4,7 @@ import React, { Fragment, JSX, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home } from 'lucide-react';
+import { useDbUser } from '@/hooks/use-db-user';
 
 import { Badge } from '@/components/ui/badge';
 import {
@@ -16,8 +17,6 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { DASHBOARD_NAVIGATION } from '@/lib/constants/dashboard-navigation';
 import { TabInterface } from '@/lib/types/tab.interface';
-
-// TODO: Replace with Clerk authentication
 
 // Breadcrumb skeleton component
 const BreadcrumbSkeleton = () => {
@@ -112,8 +111,7 @@ const extractDynamicParams = (
 export default function DashboardBreadcrumb() {
     const [mounted, setMounted] = useState(false);
     const pathname = usePathname();
-
-    // TODO: Replace with Clerk's useUser hook
+    const { data: user, isLoading } = useDbUser();
 
     useEffect(() => {
         setMounted(true);
@@ -121,12 +119,13 @@ export default function DashboardBreadcrumb() {
 
     // Memoized tabs based on user role
     const tabs = useMemo(() => {
-        if (!mounted) return [];
-
-        // TODO: Replace with Clerk role checking
-        // For now, just use dashboard navigation
-        return DASHBOARD_NAVIGATION;
-    }, [mounted]);
+        if (!mounted || isLoading || !user) return [];
+        
+        return DASHBOARD_NAVIGATION.filter((item) => {
+            if (!item.roles) return true;
+            return item.roles.includes(user.role);
+        });
+    }, [mounted, isLoading, user]);
 
     const pathSegments = useMemo(
         () => pathname.split('/').filter(Boolean),
@@ -249,7 +248,6 @@ export default function DashboardBreadcrumb() {
         return null;
     }
 
-    // TODO: Replace with Clerk role-based routing
     const homeLink = '/dashboard';
 
     return (

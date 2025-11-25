@@ -1,19 +1,24 @@
 // Re-export Prisma types as single source of truth
 import type { User } from '@prisma/client';
-import { UserRole, UserTier } from '@prisma/client';
+import { UserRole as PrismaUserRole, UserTier as PrismaUserTier } from '@prisma/client';
 
-// Re-export User type and enums
+export type UserRole = PrismaUserRole;
+export const UserRole = PrismaUserRole;
+
+export type UserTier = PrismaUserTier;
+export const UserTier = PrismaUserTier;
+
+// Re-export User type
 export type { User };
-export { UserRole, UserTier };
 
 // Type guard to check if a string is a valid UserRole
 export function isValidUserRole(role: string): role is UserRole {
-  return ['ADMIN', 'USER'].includes(role);
+  return Object.values(UserRole).includes(role as UserRole);
 }
 
 // Type guard to check if a string is a valid UserTier
 export function isValidUserTier(tier: string): tier is UserTier {
-  return ['FREE', 'PRO', 'ENTERPRISE'].includes(tier);
+  return Object.values(UserTier).includes(tier as UserTier);
 }
 
 // Daily usage tracking

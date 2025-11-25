@@ -1,5 +1,6 @@
 "use client";
 
+import { UserButton } from "@clerk/nextjs";
 import { Command } from "lucide-react";
 
 import DashboardBreadcrumb from "@/components/dashboard-breadcrumb";
@@ -7,7 +8,6 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import ThemeSwitcher from "./theme-switcher";
-import ProfileMenu from "./profile-menu";
 
 export default function DashboardHeader() {
     return (
@@ -34,8 +34,14 @@ export default function DashboardHeader() {
                 {/* Theme Switcher */}
                 <ThemeSwitcher />
 
-                {/* Profile Menu - TODO: Replace with Clerk UserButton */}
-                <ProfileMenu />
+                {/* Clerk User Button */}
+                <UserButton
+                    appearance={{
+                        elements: {
+                            avatarBox: "size-10"
+                        }
+                    }}
+                />
             </div>
         </div>
     );

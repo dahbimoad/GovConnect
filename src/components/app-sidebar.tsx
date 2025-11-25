@@ -48,18 +48,7 @@ export default function AppSidebar() {
             </SidebarContent>
             <SidebarFooter>
                 <SidebarMenu>
-                    <SidebarMenuItem>
-                        {/* website redirect */}
-                        {/* <SidebarMenuButton tooltip='Site web' className='w-full hover:bg-accent hover:text-accent-foreground' asChild>
-              <Link href='/' className='flex w-full items-center justify-between group-data-[collapsible=icon]:justify-center'>
-                <div className='flex items-center gap-2 group-data-[collapsible=icon]:gap-0'>
-                  <GlobeIcon className='size-4' />
-                  <span className='text-sm group-data-[collapsible=icon]:hidden'>Site web</span>
-                </div>
-                <ArrowRightIcon className='size-4 group-data-[collapsible=icon]:hidden' />
-              </Link>
-            </SidebarMenuButton> */}
-                    </SidebarMenuItem>
+                    <SidebarMenuItem></SidebarMenuItem>
                 </SidebarMenu>
             </SidebarFooter>
         </Sidebar>

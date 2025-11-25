@@ -1,3 +1,7 @@
+/**
+ * Centralized Environment Configuration
+ * All environment variables should be accessed through this file
+ */
 
 export const APP_CONFIG = {
   name: process.env.NEXT_PUBLIC_APP_NAME || 'GovConnect',
@@ -9,6 +13,7 @@ export const APP_CONFIG = {
 export const CLERK_CONFIG = {
   publishableKey: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || '',
   secretKey: process.env.CLERK_SECRET_KEY || '',
+  webhookSecret: process.env.CLERK_WEBHOOK_SECRET || '',
   signInUrl: process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL || '/sign-in',
   signUpUrl: process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL || '/sign-up',
   afterSignInUrl: process.env.NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL || '/dashboard',
@@ -29,9 +34,17 @@ export const TIER_LIMITS = {
 } as const;
 
 // React Query Config
+// React Query Config
 export const CACHE_CONFIG = {
   staleTime: 300000, // 5 minutes
   gcTime: 600000, // 10 minutes
   retry: 3,
   retryDelay: 1000,
 } as const;
+
+// Run validation on import (server-side only)
+if (typeof window === 'undefined') {
+  import('./env-validation').then(({ runEnvValidation }) => {
+    runEnvValidation();
+  });
+}
