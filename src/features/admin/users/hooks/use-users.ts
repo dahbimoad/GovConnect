@@ -27,8 +27,8 @@ export function useUsers(params: GetUsersParams) {
         queryKey: ['admin-users', params],
         queryFn: async () => {
             const response = await getUsers(params);
-            if (!response.success || !response.data) {
-                throw new Error(response.error || 'Failed to fetch users');
+            if (response.status !== 'SUCCESS' || !response.data) {
+                throw new Error(response.message || 'Failed to fetch users');
             }
             return response.data;
         },
@@ -45,8 +45,8 @@ export function useCreateUser() {
     return useMutation({
         mutationFn: async (input: CreateUserInput) => {
             const response = await createUser(input);
-            if (!response.success) {
-                throw new Error(response.error || 'Failed to create user');
+            if (response.status !== 'SUCCESS') {
+                throw new Error(response.message || 'Failed to create user');
             }
             return response.data;
         },
@@ -69,8 +69,8 @@ export function useUpdateUserRole() {
     return useMutation({
         mutationFn: async (input: UpdateUserRoleInput) => {
             const response = await updateUserRole(input);
-            if (!response.success) {
-                throw new Error(response.error || 'Failed to update role');
+            if (response.status !== 'SUCCESS') {
+                throw new Error(response.message || 'Failed to update role');
             }
             return response.data;
         },
@@ -93,8 +93,8 @@ export function useUpdateUserTier() {
     return useMutation({
         mutationFn: async (input: UpdateUserTierInput) => {
             const response = await updateUserTier(input);
-            if (!response.success) {
-                throw new Error(response.error || 'Failed to update tier');
+            if (response.status !== 'SUCCESS') {
+                throw new Error(response.message || 'Failed to update tier');
             }
             return response.data;
         },
@@ -117,8 +117,8 @@ export function useSuspendUser() {
     return useMutation({
         mutationFn: async (input: UpdateUserStatusInput) => {
             const response = await suspendUser(input);
-            if (!response.success) {
-                throw new Error(response.error || 'Failed to suspend user');
+            if (response.status !== 'SUCCESS') {
+                throw new Error(response.message || 'Failed to suspend user');
             }
             return response.data;
         },
@@ -141,8 +141,8 @@ export function useUnsuspendUser() {
     return useMutation({
         mutationFn: async (input: UpdateUserStatusInput) => {
             const response = await unsuspendUser(input);
-            if (!response.success) {
-                throw new Error(response.error || 'Failed to unsuspend user');
+            if (response.status !== 'SUCCESS') {
+                throw new Error(response.message || 'Failed to unsuspend user');
             }
             return response.data;
         },
@@ -165,8 +165,8 @@ export function useDeleteUser() {
     return useMutation({
         mutationFn: async (userId: string) => {
             const response = await deleteUser(userId);
-            if (!response.success) {
-                throw new Error(response.error || 'Failed to delete user');
+            if (response.status !== 'SUCCESS') {
+                throw new Error(response.message || 'Failed to delete user');
             }
             return response.data;
         },

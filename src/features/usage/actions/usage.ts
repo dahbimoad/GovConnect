@@ -7,7 +7,6 @@
  * - resetDailyUsage() - cron job to reset at midnight
  */
 
-import { UserTier } from '@/lib/types/user.type';
 import { TIER_LIMITS } from '@/lib/config/env';
 
 // Re-export tier limits for convenience

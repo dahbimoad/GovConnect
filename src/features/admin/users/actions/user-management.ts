@@ -4,8 +4,8 @@ import { createClerkClient } from '@clerk/backend';
 import { revalidatePath } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { requireDbUser } from '@/lib/auth/user';
-import { UserRole, UserTier, UserStatus } from '@prisma/client';
-import type { ActionResponse } from '@/lib/types/actions.type';
+import { UserRole, UserStatus } from '@prisma/client';
+import type { ActionsResponse } from '@/lib/types/actions.type';
 import type {
     GetUsersParams,
     GetUsersResponse,
@@ -22,17 +22,20 @@ const clerkClient = createClerkClient({
 });
 
 // Helper functions to match expected response format
-function createErrorResponse<T>(error: string): ActionResponse<T> {
+function createErrorResponse<T>(error: string): ActionsResponse<T> {
     return {
-        success: false,
-        error,
-        data: null as T,
+        status: 'ERROR',
+        statusCode: 400,
+        message: error,
+        data: null,
     };
 }
 
-function createSuccessResponse<T>(data: T): ActionResponse<T> {
+function createSuccessResponse<T>(data: T): ActionsResponse<T> {
     return {
-        success: true,
+        status: 'SUCCESS',
+        statusCode: 200,
+        message: 'Success',
         data,
     };
 }
@@ -43,7 +46,7 @@ function createSuccessResponse<T>(data: T): ActionResponse<T> {
  */
 export async function getUsers(
     params: GetUsersParams
-): Promise<ActionResponse<GetUsersResponse>> {
+): Promise<ActionsResponse<GetUsersResponse>> {
     try {
         const admin = await requireDbUser();
 
@@ -54,6 +57,7 @@ export async function getUsers(
         const { page, pageSize, search, role, tier, status, sortBy = 'createdAt', sortOrder = 'desc' } = params;
 
         // Build where clause
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const where: any = {};
 
         if (search) {
@@ -120,7 +124,7 @@ export async function getUsers(
  */
 export async function createUser(
     input: CreateUserInput
-): Promise<ActionResponse<UserListItem>> {
+): Promise<ActionsResponse<UserListItem>> {
     try {
         const admin = await requireDbUser();
 
@@ -147,7 +151,7 @@ export async function createUser(
             if (clerkUsers.data.length > 0) {
                 return createErrorResponse('User with this email already exists in Clerk');
             }
-        } catch (error) {
+        } catch {
             // Continue if error checking existing users
         }
 
@@ -164,9 +168,10 @@ export async function createUser(
                     pendingTier: tier,
                 },
             });
-        } catch (error: any) {
+        } catch (error: unknown) {
+            const err = error as { clerkError?: boolean; errors?: Array<{ code?: string; message?: string; longMessage?: string }> };
             // If invitation already exists, try to revoke old ones first
-            if (error.clerkError && error.errors?.[0]?.code === 'duplicate_record') {
+            if (err.clerkError && err.errors?.[0]?.code === 'duplicate_record') {
                 try {
                     // Get existing invitations
                     const invitations = await clerkClient.invitations.getInvitationList({
@@ -191,8 +196,9 @@ export async function createUser(
                             pendingTier: tier,
                         },
                     });
-                } catch (retryError: any) {
-                    return createErrorResponse(retryError.errors?.[0]?.message || 'Failed to create invitation');
+                } catch (retryError: unknown) {
+                    const retryErr = retryError as { errors?: Array<{ message?: string }> };
+                    return createErrorResponse(retryErr.errors?.[0]?.message || 'Failed to create invitation');
                 }
             } else {
                 throw error;
@@ -216,12 +222,13 @@ export async function createUser(
         revalidatePath('/admin/users');
 
         return createSuccessResponse(dbUser as UserListItem);
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error('Error creating user:', error);
+        const err = error as { clerkError?: boolean; errors?: Array<{ message?: string; longMessage?: string }> };
         
         // Handle Clerk errors
-        if (error.clerkError) {
-            const errorMessage = error.errors?.[0]?.message || error.errors?.[0]?.longMessage || 'Failed to send invitation';
+        if (err.clerkError) {
+            const errorMessage = err.errors?.[0]?.message || err.errors?.[0]?.longMessage || 'Failed to send invitation';
             return createErrorResponse(errorMessage);
         }
 
@@ -235,7 +242,7 @@ export async function createUser(
  */
 export async function updateUserRole(
     input: UpdateUserRoleInput
-): Promise<ActionResponse<UserListItem>> {
+): Promise<ActionsResponse<UserListItem>> {
     try {
         const admin = await requireDbUser();
 
@@ -270,7 +277,7 @@ export async function updateUserRole(
  */
 export async function updateUserTier(
     input: UpdateUserTierInput
-): Promise<ActionResponse<UserListItem>> {
+): Promise<ActionsResponse<UserListItem>> {
     try {
         const admin = await requireDbUser();
 
@@ -300,7 +307,7 @@ export async function updateUserTier(
  */
 export async function suspendUser(
     input: UpdateUserStatusInput
-): Promise<ActionResponse<UserListItem>> {
+): Promise<ActionsResponse<UserListItem>> {
     try {
         const admin = await requireDbUser();
 
@@ -347,7 +354,7 @@ export async function suspendUser(
  */
 export async function unsuspendUser(
     input: UpdateUserStatusInput
-): Promise<ActionResponse<UserListItem>> {
+): Promise<ActionsResponse<UserListItem>> {
     try {
         const admin = await requireDbUser();
 
@@ -387,7 +394,7 @@ export async function unsuspendUser(
  * Delete user
  * Deletes from Clerk (prevents login) then database (cascade deletes relations)
  */
-export async function deleteUser(userId: string): Promise<ActionResponse<void>> {
+export async function deleteUser(userId: string): Promise<ActionsResponse<void>> {
     try {
         const admin = await requireDbUser();
 
@@ -412,9 +419,10 @@ export async function deleteUser(userId: string): Promise<ActionResponse<void>> 
         if (!user.clerkId.startsWith('pending_')) {
             try {
                 await clerkClient.users.deleteUser(user.clerkId);
-            } catch (error: any) {
+            } catch (error: unknown) {
+                const err = error as { status?: number };
                 // If user not found in Clerk, continue with DB deletion
-                if (error.status !== 404) {
+                if (err.status !== 404) {
                     throw error;
                 }
             }
@@ -423,9 +431,10 @@ export async function deleteUser(userId: string): Promise<ActionResponse<void>> 
             try {
                 const invitationId = user.clerkId.replace('pending_', '');
                 await clerkClient.invitations.revokeInvitation(invitationId);
-            } catch (error: any) {
+            } catch (error: unknown) {
+                const err = error as { message?: string };
                 // Invitation might already be expired or revoked, continue
-                console.log('Could not revoke invitation:', error.message);
+                console.log('Could not revoke invitation:', err.message);
             }
         }
 

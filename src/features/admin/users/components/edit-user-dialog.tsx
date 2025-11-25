@@ -83,7 +83,7 @@ export function EditUserDialog({ user }: EditUserDialogProps) {
                     <DialogHeader>
                         <DialogTitle>Edit User</DialogTitle>
                         <DialogDescription>
-                            Update {user.email}'s role and tier.
+                            Update {user.email}&apos;s role and tier.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
