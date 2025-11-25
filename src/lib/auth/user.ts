@@ -14,13 +14,19 @@ export async function getCurrentUser() {
         return null;
     }
 
-    const clerkUser = await currentUser();
+    try {
+        const clerkUser = await currentUser();
 
-    if (!clerkUser) {
+        if (!clerkUser) {
+            return null;
+        }
+
+        return clerkUser;
+    } catch (error) {
+        // User might be deleted from Clerk but still has session
+        console.error('Error fetching Clerk user:', error);
         return null;
     }
-
-    return clerkUser;
 }
 
 /**
