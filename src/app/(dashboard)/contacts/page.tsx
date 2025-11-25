@@ -39,7 +39,7 @@ export default async function ContactsPage() {
                         <div className="space-y-1">
                             <h3 className="font-semibold text-foreground">How Contact Unlocking Works</h3>
                             <p className="text-sm text-muted-foreground">
-                                Email and phone numbers are obfuscated by default. Click "Unlock" to reveal full contact details. 
+                                Email and phone numbers are obfuscated by default. Click &quot;Unlock&quot; to reveal full contact details. 
                                 Each unlock consumes 1 credit from your daily limit. Once unlocked, you have permanent access to that contact.
                             </p>
                         </div>

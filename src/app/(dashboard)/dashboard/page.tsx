@@ -1,6 +1,5 @@
 import { requireDbUser } from '@/lib/auth/user';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Building2, Users, Unlock, Clock, ArrowRight } from 'lucide-react';
@@ -138,7 +137,7 @@ export default async function DashboardPage() {
                             {usagePercent >= 90 && (
                                 <div className="flex items-center justify-between pt-2">
                                     <p className="text-sm text-amber-600 dark:text-amber-400">
-                                        ⚠️ You're running low on daily unlocks
+                                        ⚠️ You&apos;re running low on daily unlocks
                                     </p>
                                     <Button size="sm" variant="outline" asChild>
                                         <Link href="/settings">Upgrade</Link>

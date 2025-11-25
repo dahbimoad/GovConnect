@@ -29,7 +29,7 @@ export function useUnlockContact() {
     mutationFn: async (contactId: string) => {
       return await unlockContact(contactId);
     },
-    onSuccess: (response, contactId) => {
+    onSuccess: (response) => {
       if (response.status === 'SUCCESS') {
         // Invalidate contacts and usage queries
         queryClient.invalidateQueries({ queryKey: ['contacts'] });

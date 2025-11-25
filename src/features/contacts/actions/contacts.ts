@@ -242,7 +242,7 @@ export async function unlockContact(
     }
 
     // Perform unlock in transaction
-    const [contactUnlock, updatedUsage, contact] = await prisma.$transaction([
+    const [, updatedUsage, contact] = await prisma.$transaction([
       // Create unlock record
       prisma.contactUnlock.create({
         data: {

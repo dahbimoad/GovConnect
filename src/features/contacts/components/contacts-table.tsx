@@ -31,7 +31,6 @@ import { useDbUser } from '@/hooks/use-db-user';
 import { upgradeUserTier } from '@/features/usage/actions/usage';
 import { UserTier } from '@/lib/types/user.type';
 import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
 
 export function ContactsTable() {
   const [page, setPage] = useState(1);
@@ -287,7 +286,7 @@ export function ContactsTable() {
               This will consume 1 unlock from your daily limit.
             </AlertDialogDescription>
             <div className="text-sm font-medium text-foreground pt-2">
-              Once unlocked, you'll have permanent access to this contact's full information.
+                            Once unlocked, you&apos;ll have permanent access to this contact&apos;s full information.
             </div>
           </AlertDialogHeader>
           <AlertDialogFooter>

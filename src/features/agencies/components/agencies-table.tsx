@@ -21,7 +21,6 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { useAgencies } from '../hooks/use-agencies';
-import { cn } from '@/lib/utils';
 
 export function AgenciesTable() {
   const [page, setPage] = useState(1);
