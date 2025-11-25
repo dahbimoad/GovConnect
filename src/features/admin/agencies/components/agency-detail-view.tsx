@@ -9,6 +9,7 @@ import {
   Globe,
   Users2,
   Mail,
+  Phone,
   Briefcase,
   User,
 } from 'lucide-react';
@@ -141,15 +142,13 @@ export function AgencyDetailView({ agencyId }: AgencyDetailViewProps) {
               No contacts found for this agency
             </div>
           ) : (
-            <div className="border rounded-lg">
+            <div className="border rounded-lg overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Department</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Phone</TableHead>
+                    <TableHead className="w-[200px]">Name</TableHead>
+                    <TableHead className="min-w-[180px]">Title & Department</TableHead>
+                    <TableHead>Contact Information</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -157,45 +156,48 @@ export function AgencyDetailView({ agencyId }: AgencyDetailViewProps) {
                     <TableRow key={contact.id}>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <User className="h-4 w-4 text-muted-foreground" />
+                          <User className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                           <span className="font-medium">
                             {contact.firstName} {contact.lastName}
                           </span>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-col gap-0.5">
                           {contact.title && (
-                            <>
-                              <Briefcase className="h-4 w-4 text-muted-foreground" />
+                            <div className="flex items-center gap-1.5">
+                              <Briefcase className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
                               <span className="text-sm">{contact.title}</span>
-                            </>
+                            </div>
                           )}
-                          {!contact.title && (
+                          {contact.department && (
+                            <span className="text-xs text-muted-foreground pl-5">
+                              {contact.department}
+                            </span>
+                          )}
+                          {!contact.title && !contact.department && (
                             <span className="text-sm text-muted-foreground">—</span>
                           )}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <span className="text-sm text-muted-foreground">
-                          {contact.department || '—'}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <a
-                          href={`mailto:${contact.email}`}
-                          className="text-sm text-primary hover:underline flex items-center gap-1.5"
-                        >
-                          <Mail className="h-3.5 w-3.5" />
-                          {contact.email}
-                        </a>
-                      </TableCell>
-                      <TableCell>
-                        {contact.phone ? (
-                          <span className="text-sm">{contact.phone}</span>
-                        ) : (
-                          <span className="text-sm text-muted-foreground">—</span>
-                        )}
+                        <div className="flex flex-col gap-1">
+                          <a
+                            href={`mailto:${contact.email}`}
+                            className="text-sm text-primary hover:underline flex items-center gap-1.5 break-all"
+                          >
+                            <Mail className="h-3.5 w-3.5 flex-shrink-0" />
+                            <span className="truncate max-w-[300px]">{contact.email}</span>
+                          </a>
+                          {contact.phone && (
+                            <div className="flex items-center gap-1.5">
+                              <Phone className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                              <span className="text-xs text-muted-foreground">
+                                {contact.phone}
+                              </span>
+                            </div>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
