@@ -42,20 +42,85 @@ export async function getOrCreateDbUser() {
 
     const email = clerkUser.emailAddresses[0]?.emailAddress || '';
 
-    // Check if user exists by email (might be from admin invitation with pending_ clerkId)
-    const existingUserByEmail = await prisma.user.findUnique({
-        where: { email },
-    });
+    try {
+        // First, try to find existing user by clerkId
+        let dbUser = await prisma.user.findUnique({
+            where: { clerkId: clerkUser.id },
+            include: {
+                dailyUsage: {
+                    where: {
+                        date: new Date(new Date().toISOString().split('T')[0]),
+                    },
+                    take: 1,
+                },
+            },
+        });
 
-    // If user exists with pending_ clerkId, update it with real Clerk ID
-    if (existingUserByEmail && existingUserByEmail.clerkId.startsWith('pending_')) {
-        const dbUser = await prisma.user.update({
+        if (dbUser) {
+            // Update profile if needed
+            if (dbUser.email !== email || dbUser.firstName !== clerkUser.firstName || dbUser.lastName !== clerkUser.lastName) {
+                dbUser = await prisma.user.update({
+                    where: { clerkId: clerkUser.id },
+                    data: {
+                        email,
+                        firstName: clerkUser.firstName,
+                        lastName: clerkUser.lastName,
+                    },
+                    include: {
+                        dailyUsage: {
+                            where: {
+                                date: new Date(new Date().toISOString().split('T')[0]),
+                            },
+                            take: 1,
+                        },
+                    },
+                });
+            }
+            return dbUser;
+        }
+
+        // Check if user exists by email (might be from admin invitation with pending_ clerkId)
+        const existingUserByEmail = await prisma.user.findUnique({
             where: { email },
+        });
+
+        // If user exists with pending_ clerkId, update it with real Clerk ID
+        if (existingUserByEmail && existingUserByEmail.clerkId.startsWith('pending_')) {
+            dbUser = await prisma.user.update({
+                where: { id: existingUserByEmail.id },
+                data: {
+                    clerkId: clerkUser.id,
+                    firstName: clerkUser.firstName || existingUserByEmail.firstName,
+                    lastName: clerkUser.lastName || existingUserByEmail.lastName,
+                    // Keep existing role and tier from admin invitation
+                },
+                include: {
+                    dailyUsage: {
+                        where: {
+                            date: new Date(new Date().toISOString().split('T')[0]),
+                        },
+                        take: 1,
+                    },
+                },
+            });
+
+            return dbUser;
+        }
+
+        // If email exists with real clerkId, this is a conflict - return existing user
+        if (existingUserByEmail) {
+            return existingUserByEmail;
+        }
+
+        // Create new user
+        dbUser = await prisma.user.create({
             data: {
                 clerkId: clerkUser.id,
-                firstName: clerkUser.firstName || existingUserByEmail.firstName,
-                lastName: clerkUser.lastName || existingUserByEmail.lastName,
-                // Keep existing role and tier from admin invitation
+                email,
+                firstName: clerkUser.firstName,
+                lastName: clerkUser.lastName,
+                tier: UserTier.FREE,
+                role: UserRole.USER,
             },
             include: {
                 dailyUsage: {
@@ -68,37 +133,22 @@ export async function getOrCreateDbUser() {
         });
 
         return dbUser;
-    }
-
-    // Use upsert for regular users
-    const dbUser = await prisma.user.upsert({
-        where: { clerkId: clerkUser.id },
-        update: {
-            // Only update user profile info, NEVER overwrite role/tier
-            // Role/tier are managed in database only
-            email,
-            firstName: clerkUser.firstName,
-            lastName: clerkUser.lastName,
-        },
-        create: {
-            clerkId: clerkUser.id,
-            email,
-            firstName: clerkUser.firstName,
-            lastName: clerkUser.lastName,
-            tier: UserTier.FREE,
-            role: UserRole.USER, // Default role for new users
-        },
-        include: {
-            dailyUsage: {
-                where: {
-                    date: new Date(new Date().toISOString().split('T')[0]),
+    } catch (error) {
+        console.error('Error in getOrCreateDbUser:', error);
+        // If there's a race condition, try to fetch the user again
+        const dbUser = await prisma.user.findUnique({
+            where: { clerkId: clerkUser.id },
+            include: {
+                dailyUsage: {
+                    where: {
+                        date: new Date(new Date().toISOString().split('T')[0]),
+                    },
+                    take: 1,
                 },
-                take: 1,
             },
-        },
-    });
-
-    return dbUser;
+        });
+        return dbUser;
+    }
 }
 
 /**
@@ -152,7 +202,15 @@ export async function requireAuth() {
  * Use this when you need the user to exist in the database
  */
 export async function requireDbUser() {
-    const dbUser = await getOrCreateDbUser();
+    const { userId } = await auth();
+    
+    if (!userId) {
+        throw new Error('Unauthorized: Not authenticated');
+    }
+
+    const dbUser = await prisma.user.findUnique({
+        where: { clerkId: userId },
+    });
 
     if (!dbUser) {
         throw new Error('User not found');
