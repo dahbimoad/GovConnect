@@ -34,28 +34,15 @@ export async function getOrCreateDbUser() {
         return null;
     }
 
-    // Map role from metadata if valid
-    let role = UserRole.USER;
-    if (
-        clerkUser.publicMetadata?.role &&
-        Object.values(UserRole).includes(
-            clerkUser.publicMetadata.role as UserRole
-        )
-    ) {
-        role = clerkUser.publicMetadata.role as UserRole;
-    }
-
     // Use upsert to handle race conditions atomically
     const dbUser = await prisma.user.upsert({
         where: { clerkId: clerkUser.id },
         update: {
-            // Optional: Update user details on login if needed
+            // Only update user profile info, NEVER overwrite role/tier
+            // Role/tier are managed in database only
             email: clerkUser.emailAddresses[0]?.emailAddress || '',
             firstName: clerkUser.firstName,
             lastName: clerkUser.lastName,
-            // We only update role if it's explicitly set in metadata,
-            // otherwise we keep the existing DB role to avoid overwriting admin changes
-            ...(clerkUser.publicMetadata?.role ? { role } : {}),
         },
         create: {
             clerkId: clerkUser.id,
@@ -63,7 +50,7 @@ export async function getOrCreateDbUser() {
             firstName: clerkUser.firstName,
             lastName: clerkUser.lastName,
             tier: UserTier.FREE,
-            role: role,
+            role: UserRole.USER, // Default role for new users
         },
         include: {
             dailyUsage: {
@@ -80,7 +67,8 @@ export async function getOrCreateDbUser() {
 
 /**
  * Sync Clerk user updates to database
- * Call this when user data changes in Clerk
+ * Call this when user data changes in Clerk (via webhook)
+ * IMPORTANT: Only updates profile info, never role/tier
  */
 export async function syncUserToDb(clerkUserId: string) {
     const clerkUser = await currentUser();
@@ -89,25 +77,12 @@ export async function syncUserToDb(clerkUserId: string) {
         return null;
     }
 
-    // Map role from metadata if valid
-    let role = UserRole.USER;
-    if (
-        clerkUser.publicMetadata?.role &&
-        Object.values(UserRole).includes(
-            clerkUser.publicMetadata.role as UserRole
-        )
-    ) {
-        role = clerkUser.publicMetadata.role as UserRole;
-    }
-
     const dbUser = await prisma.user.upsert({
         where: { clerkId: clerkUserId },
         update: {
             email: clerkUser.emailAddresses[0]?.emailAddress || '',
             firstName: clerkUser.firstName,
             lastName: clerkUser.lastName,
-            // Update role if present in metadata
-            ...(clerkUser.publicMetadata?.role ? { role } : {}),
         },
         create: {
             clerkId: clerkUserId,
@@ -115,7 +90,7 @@ export async function syncUserToDb(clerkUserId: string) {
             firstName: clerkUser.firstName,
             lastName: clerkUser.lastName,
             tier: UserTier.FREE,
-            role: role,
+            role: UserRole.USER, // Default for new users
         },
     });
 

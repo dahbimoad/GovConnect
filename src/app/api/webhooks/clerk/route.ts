@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     console.log('Webhook body:', body);
 
     if (eventType === 'user.created' || eventType === 'user.updated') {
-        const { id, email_addresses, first_name, last_name, public_metadata } =
+        const { id, email_addresses, first_name, last_name } =
             evt.data;
         const email = email_addresses[0]?.email_address;
 
@@ -68,30 +68,20 @@ export async function POST(req: Request) {
             });
         }
 
-        // Map role from metadata if valid, otherwise default to USER
-        let role: UserRole = UserRole.USER;
-        if (
-            public_metadata?.role &&
-            (public_metadata.role === 'ADMIN' || public_metadata.role === 'USER')
-        ) {
-            role = public_metadata.role as UserRole;
-        }
-
         await prisma.user.upsert({
             where: { clerkId: id },
             update: {
                 email,
                 firstName: first_name,
                 lastName: last_name,
-                role: role, // Sync role from Clerk metadata
             },
             create: {
                 clerkId: id,
                 email,
                 firstName: first_name,
                 lastName: last_name,
-                role: role,
-                tier: UserTier.FREE,
+                role: UserRole.USER, // Default role for new users
+                tier: UserTier.FREE, // Default tier for new users
             },
         });
     }
