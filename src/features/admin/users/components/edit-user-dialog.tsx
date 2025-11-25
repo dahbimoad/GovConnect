@@ -26,9 +26,10 @@ import type { UserListItem } from '../types/user-management.types';
 
 interface EditUserDialogProps {
     user: UserListItem;
+    disabled?: boolean;
 }
 
-export function EditUserDialog({ user }: EditUserDialogProps) {
+export function EditUserDialog({ user, disabled = false }: EditUserDialogProps) {
     const [open, setOpen] = useState(false);
     const [role, setRole] = useState<UserRole>(user.role);
     const [tier, setTier] = useState<UserTier>(user.tier);
@@ -74,7 +75,7 @@ export function EditUserDialog({ user }: EditUserDialogProps) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" disabled={disabled}>
                     <Edit className="h-4 w-4" />
                 </Button>
             </DialogTrigger>

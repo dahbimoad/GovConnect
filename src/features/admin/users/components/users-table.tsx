@@ -165,14 +165,19 @@ export function UsersTable() {
                                     <TableRow 
                                         key={user.id}
                                         className={cn(
-                                            isCurrentUser && "bg-primary/5 border-l-2 border-l-primary"
+                                            "transition-colors hover:bg-muted/50",
+                                            isCurrentUser && "bg-primary/10 hover:bg-primary/15 border-l-4 border-l-primary shadow-sm"
                                         )}
                                     >
-                                        <TableCell className="font-medium">
-                                            {user.email}
-                                            {isCurrentUser && (
-                                                <span className="ml-2 text-xs text-primary font-semibold">(You)</span>
-                                            )}
+                                        <TableCell className={cn("font-medium", isCurrentUser && "font-semibold")}>
+                                            <div className="flex items-center gap-2">
+                                                {user.email}
+                                                {isCurrentUser && (
+                                                    <span className="inline-flex items-center rounded-full bg-primary/20 px-2 py-0.5 text-xs font-semibold text-primary">
+                                                        You
+                                                    </span>
+                                                )}
+                                            </div>
                                         </TableCell>
                                         <TableCell>
                                             {user.firstName && user.lastName
