@@ -124,10 +124,19 @@ export async function getAgencies(
  */
 export async function getAgencyById(
   agencyId: string
-): Promise<ActionsResponse<Agency & { contacts: { id: string; firstName: string; lastName: string; title: string | null }[] }>> {
+): Promise<ActionsResponse<Agency & { contacts: Array<{
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string | null;
+  title: string | null;
+  department: string | null;
+  isUnlocked: boolean;
+}> }>> {
   try {
     // Verify user is authenticated
-    await requireDbUser();
+    const user = await requireDbUser();
 
     const agency = await prisma.agency.findUnique({
       where: { id: agencyId },
@@ -137,7 +146,10 @@ export async function getAgencyById(
             id: true,
             firstName: true,
             lastName: true,
+            email: true,
+            phone: true,
             title: true,
+            department: true,
           },
         },
       },
@@ -147,7 +159,27 @@ export async function getAgencyById(
       return createErrorResponse('Agency not found');
     }
 
-    return createSuccessResponse(agency);
+    // Get unlocked contacts for this user
+    const unlockedContacts = await prisma.contactUnlock.findMany({
+      where: {
+        userId: user.id,
+        contactId: { in: agency.contacts.map((c) => c.id) },
+      },
+      select: { contactId: true },
+    });
+
+    const unlockedContactIds = new Set(unlockedContacts.map((uc) => uc.contactId));
+
+    // Add isUnlocked status to contacts
+    const contactsWithUnlockStatus = agency.contacts.map((contact) => ({
+      ...contact,
+      isUnlocked: unlockedContactIds.has(contact.id),
+    }));
+
+    return createSuccessResponse({
+      ...agency,
+      contacts: contactsWithUnlockStatus,
+    });
   } catch (error) {
     console.error('Error fetching agency:', error);
     return createErrorResponse('Failed to fetch agency');
