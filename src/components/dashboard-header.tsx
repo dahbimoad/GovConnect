@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import ThemeSwitcher from "./theme-switcher";
 import { useDbUser } from "@/hooks/use-db-user";
 import { useUsage } from "@/features/usage/hooks/use-usage";
-import { UserTier } from "@prisma/client";
+import { UserTier, UserRole } from "@prisma/client";
 import { cn } from "@/lib/utils";
 
 export default function DashboardHeader() {
@@ -19,6 +19,9 @@ export default function DashboardHeader() {
     const { data: usageResponse, isLoading: isLoadingUsage } = useUsage();
     
     const usageData = usageResponse?.status === 'SUCCESS' ? usageResponse.data : null;
+    
+    // Admins don't need to see usage stats or tier
+    const isAdmin = user?.role === UserRole.ADMIN;
 
     // Tier badge config
     const getTierConfig = (tier?: UserTier) => {
@@ -83,47 +86,51 @@ export default function DashboardHeader() {
             </div>
 
             <div className="flex items-center gap-3">
-                {/* Usage Stats */}
-                {isLoadingUsage ? (
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted">
-                        <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
-                        <span className="text-sm text-muted-foreground">Loading...</span>
-                    </div>
-                ) : usageData ? (
-                    <TooltipProvider>
-                        <Tooltip delayDuration={100}>
-                            <TooltipTrigger asChild>
-                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/50 border border-border hover:bg-muted transition-colors cursor-default">
-                                    <span className={cn("text-sm font-semibold tabular-nums", getUsageColor())}>
-                                        {usageData.remaining}
-                                    </span>
-                                    <span className="text-sm text-muted-foreground">/</span>
-                                    <span className="text-sm text-muted-foreground tabular-nums">
-                                        {usageData.limit}
-                                    </span>
-                                    <span className="text-xs text-muted-foreground">unlocks</span>
-                                </div>
-                            </TooltipTrigger>
-                            <TooltipContent side="bottom">
-                                <div className="text-xs space-y-1">
-                                    <p className="font-semibold">Daily Usage</p>
-                                    <p>Used: {usageData.unlockCount} unlocks today</p>
-                                    <p>Remaining: {usageData.remaining} unlocks</p>
-                                </div>
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                ) : null}
+                {/* Usage Stats - Only show for regular users */}
+                {!isAdmin && (
+                    <>
+                        {isLoadingUsage ? (
+                            <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted">
+                                <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
+                                <span className="text-sm text-muted-foreground">Loading...</span>
+                            </div>
+                        ) : usageData ? (
+                            <TooltipProvider>
+                                <Tooltip delayDuration={100}>
+                                    <TooltipTrigger asChild>
+                                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/50 border border-border hover:bg-muted transition-colors cursor-default">
+                                            <span className={cn("text-sm font-semibold tabular-nums", getUsageColor())}>
+                                                {usageData.remaining}
+                                            </span>
+                                            <span className="text-sm text-muted-foreground">/</span>
+                                            <span className="text-sm text-muted-foreground tabular-nums">
+                                                {usageData.limit}
+                                            </span>
+                                            <span className="text-xs text-muted-foreground">unlocks</span>
+                                        </div>
+                                    </TooltipTrigger>
+                                    <TooltipContent side="bottom">
+                                        <div className="text-xs space-y-1">
+                                            <p className="font-semibold">Daily Usage</p>
+                                            <p>Used: {usageData.unlockCount} unlocks today</p>
+                                            <p>Remaining: {usageData.remaining} unlocks</p>
+                                        </div>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        ) : null}
 
-                {/* Tier Badge */}
-                {user && (
-                    <Badge variant="outline" className={cn("gap-1.5 font-semibold", tierConfig.className)}>
-                        <TierIcon className="h-3.5 w-3.5" />
-                        {tierConfig.label}
-                    </Badge>
+                        {/* Tier Badge - Only show for regular users */}
+                        {user && (
+                            <Badge variant="outline" className={cn("gap-1.5 font-semibold", tierConfig.className)}>
+                                <TierIcon className="h-3.5 w-3.5" />
+                                {tierConfig.label}
+                            </Badge>
+                        )}
+
+                        <Separator orientation="vertical" className="h-6 bg-border" />
+                    </>
                 )}
-
-                <Separator orientation="vertical" className="h-6 bg-border" />
 
                 {/* Theme Switcher */}
                 <ThemeSwitcher />
