@@ -21,13 +21,16 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useUsers } from '../hooks/use-users';
+import { useDbUser } from '@/hooks/use-db-user';
 import { UserRoleBadge } from './user-role-badge';
 import { UserTierBadge } from './user-tier-badge';
 import { UserStatusBadge } from './user-status-badge';
 import { UserActionsDropdown } from './user-actions-dropdown';
 import { CreateUserDialog } from './create-user-dialog';
+import { cn } from '@/lib/utils';
 
 export function UsersTable() {
+    const { data: currentUser } = useDbUser();
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState('');
     const [roleFilter, setRoleFilter] = useState<UserRole | 'ALL'>('ALL');
@@ -156,31 +159,48 @@ export function UsersTable() {
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            data.users.map((user) => (
-                                <TableRow key={user.id}>
-                                    <TableCell className="font-medium">{user.email}</TableCell>
-                                    <TableCell>
-                                        {user.firstName && user.lastName
-                                            ? `${user.firstName} ${user.lastName}`
-                                            : '-'}
-                                    </TableCell>
-                                    <TableCell>
-                                        <UserRoleBadge role={user.role} />
-                                    </TableCell>
-                                    <TableCell>
-                                        <UserTierBadge tier={user.tier} />
-                                    </TableCell>
-                                    <TableCell>
-                                        <UserStatusBadge status={user.status} />
-                                    </TableCell>
-                                    <TableCell>
-                                        {new Date(user.createdAt).toLocaleDateString()}
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <UserActionsDropdown user={user} />
-                                    </TableCell>
-                                </TableRow>
-                            ))
+                            data.users.map((user) => {
+                                const isCurrentUser = currentUser?.id === user.id;
+                                return (
+                                    <TableRow 
+                                        key={user.id}
+                                        className={cn(
+                                            isCurrentUser && "bg-primary/5 border-l-2 border-l-primary"
+                                        )}
+                                    >
+                                        <TableCell className="font-medium">
+                                            {user.email}
+                                            {isCurrentUser && (
+                                                <span className="ml-2 text-xs text-primary font-semibold">(You)</span>
+                                            )}
+                                        </TableCell>
+                                        <TableCell>
+                                            {user.firstName && user.lastName
+                                                ? `${user.firstName} ${user.lastName}`
+                                                : '-'}
+                                        </TableCell>
+                                        <TableCell>
+                                            <UserRoleBadge role={user.role} />
+                                        </TableCell>
+                                        <TableCell>
+                                            {user.role === UserRole.ADMIN ? (
+                                                <span className="text-xs text-muted-foreground">N/A</span>
+                                            ) : (
+                                                <UserTierBadge tier={user.tier} />
+                                            )}
+                                        </TableCell>
+                                        <TableCell>
+                                            <UserStatusBadge status={user.status} />
+                                        </TableCell>
+                                        <TableCell>
+                                            {new Date(user.createdAt).toLocaleDateString()}
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <UserActionsDropdown user={user} />
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })
                         )}
                     </TableBody>
                 </Table>

@@ -99,19 +99,21 @@ export function EditUserDialog({ user }: EditUserDialogProps) {
                                 </SelectContent>
                             </Select>
                         </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="tier">Tier</Label>
-                            <Select value={tier} onValueChange={(val) => setTier(val as UserTier)}>
-                                <SelectTrigger id="tier">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value={UserTier.FREE}>Free</SelectItem>
-                                    <SelectItem value={UserTier.PRO}>Pro</SelectItem>
-                                    <SelectItem value={UserTier.ENTERPRISE}>Enterprise</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
+                        {role !== UserRole.ADMIN && (
+                            <div className="grid gap-2">
+                                <Label htmlFor="tier">Tier</Label>
+                                <Select value={tier} onValueChange={(val) => setTier(val as UserTier)}>
+                                    <SelectTrigger id="tier">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value={UserTier.FREE}>Free</SelectItem>
+                                        <SelectItem value={UserTier.PRO}>Pro</SelectItem>
+                                        <SelectItem value={UserTier.ENTERPRISE}>Enterprise</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        )}
                     </div>
                     <DialogFooter>
                         <Button
