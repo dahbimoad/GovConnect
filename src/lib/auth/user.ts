@@ -202,18 +202,10 @@ export async function requireAuth() {
  * Use this when you need the user to exist in the database
  */
 export async function requireDbUser() {
-    const { userId } = await auth();
+    const dbUser = await getOrCreateDbUser();
     
-    if (!userId) {
-        throw new Error('Unauthorized: Not authenticated');
-    }
-
-    const dbUser = await prisma.user.findUnique({
-        where: { clerkId: userId },
-    });
-
     if (!dbUser) {
-        throw new Error('User not found');
+        throw new Error('Unauthorized: Not authenticated');
     }
 
     return dbUser;
