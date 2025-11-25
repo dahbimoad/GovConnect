@@ -48,16 +48,16 @@ export default function DashboardNavItems() {
                     defaultOpen
                     className="group/collapsible"
                 >
-                    <SidebarMenuItem className="group-data-[collapsible=icon]:size-10!">
+                    <SidebarMenuItem>
                         <CollapsibleTrigger asChild>
-                            <SidebarMenuButton className="hover:bg-primary/10 px-4 py-5 data-[active=true]:bg-brand/10 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:pl-3!">
+                            <SidebarMenuButton className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground transition-colors">
                                 <item.icon
                                     className={cn(
-                                        'size-4',
-                                        pathname === item.url && 'text-brand'
+                                        'size-4 transition-colors',
+                                        pathname === item.url && 'text-primary'
                                     )}
                                 />
-                                <span>{item.title}</span>
+                                <span className="font-medium">{item.title}</span>
                             </SidebarMenuButton>
                         </CollapsibleTrigger>
                         <CollapsibleContent>
@@ -68,7 +68,7 @@ export default function DashboardNavItems() {
                                             asChild
                                             isActive={pathname === child.url}
                                             tooltip={child.title}
-                                            className="group hover:bg-primary/10 px-4 py-5 data-[active=true]:bg-brand/10 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:pl-3! group-data-[collapsible=icon]:pr-8!"
+                                            className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground transition-colors pl-8"
                                         >
                                             <Link
                                                 href={child.url}
@@ -76,23 +76,20 @@ export default function DashboardNavItems() {
                                             >
                                                 <child.icon
                                                     className={cn(
-                                                        'size-4',
-                                                        pathname ===
-                                                        child.url &&
-                                                        'text-brand'
+                                                        'size-4 transition-colors',
+                                                        pathname === child.url && 'text-primary'
                                                     )}
                                                 />
                                                 <span
                                                     className={cn(
-                                                        pathname ===
-                                                        child.url &&
-                                                        'text-brand'
+                                                        'font-medium',
+                                                        pathname === child.url && 'text-primary'
                                                     )}
                                                 >
                                                     {child.title}
                                                 </span>
                                                 {pending && (
-                                                    <Loader2 className="size-4 text-brand animate-spin" />
+                                                    <Loader2 className="size-4 text-primary animate-spin ml-auto" />
                                                 )}
                                             </Link>
                                         </SidebarMenuButton>
@@ -103,32 +100,30 @@ export default function DashboardNavItems() {
                     </SidebarMenuItem>
                 </Collapsible>
             ) : (
-                <SidebarMenuItem
-                    key={item.title}
-                    className="group-data-[collapsible=icon]:size-10!"
-                >
+                <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                         asChild
                         isActive={pathname === item.url}
                         tooltip={item.title}
-                        className="group hover:bg-primary/10 px-4 py-5 data-[active=true]:bg-brand/10 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:pl-3!"
+                        className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground transition-colors"
                     >
                         <Link href={item.url} as={item.url} prefetch={false}>
                             <item.icon
                                 className={cn(
-                                    'size-4',
-                                    pathname === item.url && 'text-brand'
+                                    'size-4 transition-colors',
+                                    pathname === item.url && 'text-primary'
                                 )}
                             />
                             <span
                                 className={cn(
-                                    pathname === item.url && 'text-brand'
+                                    'font-medium',
+                                    pathname === item.url && 'text-primary'
                                 )}
                             >
                                 {item.title}
                             </span>
                             {pending && (
-                                <Loader2 className="size-4 text-brand animate-spin" />
+                                <Loader2 className="size-4 text-primary animate-spin ml-auto" />
                             )}
                         </Link>
                     </SidebarMenuButton>

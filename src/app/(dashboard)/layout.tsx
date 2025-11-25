@@ -19,7 +19,7 @@ export default async function DashboardLayout({
     }
 
     return (
-        <SidebarProvider>
+        <SidebarProvider defaultOpen={true}>
             <AppSidebar />
             <SidebarInset>
                 <header className="sticky top-0 z-10 border-b bg-card px-4 py-3 shadow-sm">
