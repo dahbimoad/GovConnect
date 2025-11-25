@@ -34,19 +34,49 @@ export async function getOrCreateDbUser() {
         return null;
     }
 
-    // Use upsert to handle race conditions atomically
+    const email = clerkUser.emailAddresses[0]?.emailAddress || '';
+
+    // Check if user exists by email (might be from admin invitation with pending_ clerkId)
+    const existingUserByEmail = await prisma.user.findUnique({
+        where: { email },
+    });
+
+    // If user exists with pending_ clerkId, update it with real Clerk ID
+    if (existingUserByEmail && existingUserByEmail.clerkId.startsWith('pending_')) {
+        const dbUser = await prisma.user.update({
+            where: { email },
+            data: {
+                clerkId: clerkUser.id,
+                firstName: clerkUser.firstName || existingUserByEmail.firstName,
+                lastName: clerkUser.lastName || existingUserByEmail.lastName,
+                // Keep existing role and tier from admin invitation
+            },
+            include: {
+                dailyUsage: {
+                    where: {
+                        date: new Date(new Date().toISOString().split('T')[0]),
+                    },
+                    take: 1,
+                },
+            },
+        });
+
+        return dbUser;
+    }
+
+    // Use upsert for regular users
     const dbUser = await prisma.user.upsert({
         where: { clerkId: clerkUser.id },
         update: {
             // Only update user profile info, NEVER overwrite role/tier
             // Role/tier are managed in database only
-            email: clerkUser.emailAddresses[0]?.emailAddress || '',
+            email,
             firstName: clerkUser.firstName,
             lastName: clerkUser.lastName,
         },
         create: {
             clerkId: clerkUser.id,
-            email: clerkUser.emailAddresses[0]?.emailAddress || '',
+            email,
             firstName: clerkUser.firstName,
             lastName: clerkUser.lastName,
             tier: UserTier.FREE,

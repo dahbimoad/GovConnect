@@ -58,7 +58,7 @@ export async function POST(req: Request) {
     console.log('Webhook body:', body);
 
     if (eventType === 'user.created' || eventType === 'user.updated') {
-        const { id, email_addresses, first_name, last_name } =
+        const { id, email_addresses, first_name, last_name, public_metadata } =
             evt.data;
         const email = email_addresses[0]?.email_address;
 
@@ -68,22 +68,41 @@ export async function POST(req: Request) {
             });
         }
 
-        await prisma.user.upsert({
-            where: { clerkId: id },
-            update: {
-                email,
-                firstName: first_name,
-                lastName: last_name,
-            },
-            create: {
-                clerkId: id,
-                email,
-                firstName: first_name,
-                lastName: last_name,
-                role: UserRole.USER, // Default role for new users
-                tier: UserTier.FREE, // Default tier for new users
-            },
+        // Check if user exists by email (from admin invitation)
+        const existingUser = await prisma.user.findUnique({
+            where: { email },
         });
+
+        if (existingUser && existingUser.clerkId.startsWith('pending_')) {
+            // User accepted invitation - update with real Clerk ID
+            await prisma.user.update({
+                where: { email },
+                data: {
+                    clerkId: id,
+                    firstName: first_name || existingUser.firstName,
+                    lastName: last_name || existingUser.lastName,
+                    // Keep role and tier from admin-created record
+                },
+            });
+        } else {
+            // Regular user signup or update
+            await prisma.user.upsert({
+                where: { clerkId: id },
+                update: {
+                    email,
+                    firstName: first_name,
+                    lastName: last_name,
+                },
+                create: {
+                    clerkId: id,
+                    email,
+                    firstName: first_name,
+                    lastName: last_name,
+                    role: public_metadata?.pendingRole as UserRole || UserRole.USER,
+                    tier: public_metadata?.pendingTier as UserTier || UserTier.FREE,
+                },
+            });
+        }
     }
 
     if (eventType === 'user.deleted') {

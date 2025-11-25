@@ -1,4 +1,4 @@
-import { LayoutDashboard, Building2, Users, Settings } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, Settings, UserCog } from 'lucide-react';
 import { TabInterface } from '../types/tab.interface';
 import { UserRole } from '../types/user.type';
 
@@ -31,6 +31,12 @@ export const ADMIN_DASHBOARD_NAVIGATION: TabInterface[] = [
         title: 'Admin Dashboard',
         url: '/admin/dashboard',
         icon: LayoutDashboard,
+        roles: [UserRole.ADMIN],
+    },
+    {
+        title: 'User Management',
+        url: '/admin/users',
+        icon: UserCog,
         roles: [UserRole.ADMIN],
     },
     {

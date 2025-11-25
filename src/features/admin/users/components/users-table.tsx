@@ -1,0 +1,215 @@
+'use client';
+
+import { useState } from 'react';
+import { Search } from 'lucide-react';
+import { UserRole, UserTier, UserStatus } from '@prisma/client';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import { useUsers } from '../hooks/use-users';
+import { UserRoleBadge } from './user-role-badge';
+import { UserTierBadge } from './user-tier-badge';
+import { UserStatusBadge } from './user-status-badge';
+import { UserActionsDropdown } from './user-actions-dropdown';
+import { CreateUserDialog } from './create-user-dialog';
+
+export function UsersTable() {
+    const [page, setPage] = useState(1);
+    const [search, setSearch] = useState('');
+    const [roleFilter, setRoleFilter] = useState<UserRole | 'ALL'>('ALL');
+    const [tierFilter, setTierFilter] = useState<UserTier | 'ALL'>('ALL');
+    const [statusFilter, setStatusFilter] = useState<UserStatus | 'ALL'>('ALL');
+
+    const pageSize = 10;
+
+    const { data, isLoading, error } = useUsers({
+        page,
+        pageSize,
+        search: search || undefined,
+        role: roleFilter !== 'ALL' ? roleFilter : undefined,
+        tier: tierFilter !== 'ALL' ? tierFilter : undefined,
+        status: statusFilter !== 'ALL' ? statusFilter : undefined,
+    });
+
+    const handleSearchChange = (value: string) => {
+        setSearch(value);
+        setPage(1); // Reset to first page on search
+    };
+
+    const handleRoleFilterChange = (value: string) => {
+        setRoleFilter(value as UserRole | 'ALL');
+        setPage(1);
+    };
+
+    const handleTierFilterChange = (value: string) => {
+        setTierFilter(value as UserTier | 'ALL');
+        setPage(1);
+    };
+
+    const handleStatusFilterChange = (value: string) => {
+        setStatusFilter(value as UserStatus | 'ALL');
+        setPage(1);
+    };
+
+    return (
+        <div className="space-y-4">
+            {/* Filters and Actions */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                        placeholder="Search by email or name..."
+                        value={search}
+                        onChange={(e) => handleSearchChange(e.target.value)}
+                        className="pl-10"
+                    />
+                </div>
+                <div className="flex gap-2">
+                    <Select value={roleFilter} onValueChange={handleRoleFilterChange}>
+                        <SelectTrigger className="w-[130px]">
+                            <SelectValue placeholder="Role" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="ALL">All Roles</SelectItem>
+                            <SelectItem value={UserRole.USER}>User</SelectItem>
+                            <SelectItem value={UserRole.ADMIN}>Admin</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Select value={tierFilter} onValueChange={handleTierFilterChange}>
+                        <SelectTrigger className="w-[130px]">
+                            <SelectValue placeholder="Tier" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="ALL">All Tiers</SelectItem>
+                            <SelectItem value={UserTier.FREE}>Free</SelectItem>
+                            <SelectItem value={UserTier.PRO}>Pro</SelectItem>
+                            <SelectItem value={UserTier.ENTERPRISE}>Enterprise</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Select value={statusFilter} onValueChange={handleStatusFilterChange}>
+                        <SelectTrigger className="w-[130px]">
+                            <SelectValue placeholder="Status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="ALL">All Status</SelectItem>
+                            <SelectItem value={UserStatus.ACTIVE}>Active</SelectItem>
+                            <SelectItem value={UserStatus.SUSPENDED}>Suspended</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <CreateUserDialog />
+                </div>
+            </div>
+
+            {/* Table */}
+            <div className="rounded-md border">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Role</TableHead>
+                            <TableHead>Tier</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>Joined</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {isLoading ? (
+                            <TableRow>
+                                <TableCell colSpan={7}>
+                                    <div className="flex items-center justify-center py-8">
+                                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        ) : error ? (
+                            <TableRow>
+                                <TableCell colSpan={7} className="text-center text-destructive">
+                                    Error loading users. Please try again.
+                                </TableCell>
+                            </TableRow>
+                        ) : !data || data.users.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={7} className="h-40 text-center">
+                                    <div className="flex flex-col items-center justify-center">
+                                        <p className="text-muted-foreground">
+                                            {search || roleFilter !== 'ALL' || tierFilter !== 'ALL' || statusFilter !== 'ALL'
+                                                ? 'No users found matching your filters'
+                                                : 'No users yet'}
+                                        </p>
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            data.users.map((user) => (
+                                <TableRow key={user.id}>
+                                    <TableCell className="font-medium">{user.email}</TableCell>
+                                    <TableCell>
+                                        {user.firstName && user.lastName
+                                            ? `${user.firstName} ${user.lastName}`
+                                            : '-'}
+                                    </TableCell>
+                                    <TableCell>
+                                        <UserRoleBadge role={user.role} />
+                                    </TableCell>
+                                    <TableCell>
+                                        <UserTierBadge tier={user.tier} />
+                                    </TableCell>
+                                    <TableCell>
+                                        <UserStatusBadge status={user.status} />
+                                    </TableCell>
+                                    <TableCell>
+                                        {new Date(user.createdAt).toLocaleDateString()}
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <UserActionsDropdown user={user} />
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
+
+            {/* Pagination */}
+            {data && data.totalPages > 1 && (
+                <div className="flex items-center justify-center gap-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        disabled={page === 1}
+                    >
+                        Previous
+                    </Button>
+                    <span className="text-sm text-muted-foreground">
+                        Page {page} of {data.totalPages}
+                    </span>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
+                        disabled={page === data.totalPages}
+                    >
+                        Next
+                    </Button>
+                </div>
+            )}
+        </div>
+    );
+}
