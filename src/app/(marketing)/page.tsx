@@ -2,6 +2,7 @@ import { SignInButton, SignUpButton, SignedIn, SignedOut } from '@clerk/nextjs';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Building2, Users, Zap } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function MarketingPage() {
     return (
@@ -9,10 +10,16 @@ export default function MarketingPage() {
             {/* Header */}
             <header className="border-b">
                 <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <Building2 className="size-8 text-brand" />
-                        <span className="text-2xl font-bold">GovConnect</span>
-                    </div>
+                    <Link href="/" className="flex items-center">
+                        <Image
+                            src="/logo.svg"
+                            alt="GovConnect"
+                            width={160}
+                            height={36}
+                            className="h-8 w-auto"
+                            priority
+                        />
+                    </Link>
                     <nav className="flex items-center gap-4">
                         <SignedOut>
                             <SignInButton mode="modal">

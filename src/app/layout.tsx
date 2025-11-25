@@ -20,6 +20,10 @@ export const metadata: Metadata = {
     title: 'GovConnect - Find Government Contacts Instantly',
     description:
         'Access government agencies and contact information across U.S. cities and counties',
+    icons: {
+        icon: '/favicon.svg',
+        apple: '/icon.svg',
+    },
 };
 
 export default function RootLayout({

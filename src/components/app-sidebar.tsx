@@ -22,14 +22,23 @@ export default function AppSidebar() {
                     <SidebarMenuItem className="rounded-md">
                         <Link
                             href="/"
-                            className="flex items-center group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:size-10!"
+                            className="flex items-center group-data-[collapsible=icon]:justify-center"
                         >
                             <Image
-                                src="/logo/logo-complete-4.svg"
-                                alt="logo"
-                                width={200}
-                                height={100}
-                                className="h-auto"
+                                src="/logo.svg"
+                                alt="GovConnect"
+                                width={160}
+                                height={36}
+                                className="h-9 w-auto group-data-[collapsible=icon]:hidden"
+                                priority
+                            />
+                            <Image
+                                src="/icon.svg"
+                                alt="GovConnect"
+                                width={36}
+                                height={36}
+                                className="hidden h-9 w-9 group-data-[collapsible=icon]:block"
+                                priority
                             />
                         </Link>
                     </SidebarMenuItem>
