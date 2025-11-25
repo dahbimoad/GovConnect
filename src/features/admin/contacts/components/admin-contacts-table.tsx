@@ -1,16 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, Users2, Mail, Phone, ExternalLink } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Search, Users2, ChevronRight, Briefcase } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import {
   Table,
   TableBody,
@@ -19,22 +13,19 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { useAdminContacts } from '../hooks/use-admin-contacts';
-import { format } from 'date-fns';
 
 export function AdminContactsTable() {
+  const router = useRouter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [emailTypeFilter, setEmailTypeFilter] = useState<string>('ALL');
 
   const pageSize = 15;
 
-  const { data: response, isLoading, error } = useAdminContacts({
+  const { data: response, isLoading } = useAdminContacts({
     page,
     pageSize,
     search: search || undefined,
-    emailType: emailTypeFilter !== 'ALL' ? emailTypeFilter : undefined,
   });
 
   const data = response?.status === 'SUCCESS' ? response.data : null;
@@ -44,81 +35,53 @@ export function AdminContactsTable() {
     setPage(1);
   };
 
-  const handleEmailTypeFilterChange = (value: string) => {
-    setEmailTypeFilter(value);
-    setPage(1);
+  const handleRowClick = (contactId: string) => {
+    router.push(`/admin/contacts/${contactId}`);
   };
-
-  const emailTypes = ['ALL', 'direct', 'generic'];
 
   return (
     <div className="space-y-4">
-      {/* Filters */}
-      <div className="flex flex-col gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search by name, title, email, or department..."
-            value={search}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            className="pl-10"
-          />
-        </div>
-        <div className="flex gap-2">
-          <Select value={emailTypeFilter} onValueChange={handleEmailTypeFilterChange}>
-            <SelectTrigger className="w-[150px]">
-              <SelectValue placeholder="Email Type" />
-            </SelectTrigger>
-            <SelectContent>
-              {emailTypes.map((type) => (
-                <SelectItem key={type} value={type}>
-                  {type === 'ALL' ? 'All Types' : type}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Search contacts..."
+          value={search}
+          onChange={(e) => handleSearchChange(e.target.value)}
+          className="pl-9"
+        />
       </div>
 
       {/* Table */}
-      <div className="rounded-md border overflow-x-auto">
+      <div className="border rounded-lg">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="min-w-[180px]">Name</TableHead>
+              <TableHead>Name</TableHead>
               <TableHead>Title</TableHead>
-              <TableHead>Department</TableHead>
-              <TableHead className="min-w-[200px]">Agency</TableHead>
+              <TableHead>Agency</TableHead>
               <TableHead>Email</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Email Type</TableHead>
-              <TableHead>Created</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead className="w-[50px]"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={9}>
+                <TableCell colSpan={5}>
                   <div className="flex items-center justify-center py-8">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
                   </div>
                 </TableCell>
               </TableRow>
-            ) : error ? (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center text-destructive">
-                  Error loading contacts. Please try again.
-                </TableCell>
-              </TableRow>
             ) : !data || data.contacts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9}>
-                  <div className="flex flex-col items-center justify-center py-12 text-center">
-                    <Users2 className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                    <h3 className="text-lg font-semibold text-foreground mb-2">No contacts found</h3>
-                    <p className="text-sm text-muted-foreground max-w-sm">
-                      Try adjusting your search criteria
+                <TableCell colSpan={5} className="text-center py-12">
+                  <div className="flex flex-col items-center gap-2">
+                    <Users2 className="h-12 w-12 text-muted-foreground/50" />
+                    <p className="text-sm text-muted-foreground">
+                      {search
+                        ? 'No contacts found matching your search'
+                        : 'No contacts found'}
                     </p>
                   </div>
                 </TableCell>
@@ -127,7 +90,8 @@ export function AdminContactsTable() {
               data.contacts.map((contact) => (
                 <TableRow
                   key={contact.id}
-                  className="hover:bg-muted/50 transition-colors"
+                  className="cursor-pointer hover:bg-muted/50 transition-colors"
+                  onClick={() => handleRowClick(contact.id)}
                 >
                   <TableCell>
                     <div className="flex flex-col">
@@ -137,14 +101,16 @@ export function AdminContactsTable() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span className="text-sm text-muted-foreground">
-                      {contact.title || '—'}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <span className="text-sm text-muted-foreground">
-                      {contact.department || '—'}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {contact.title ? (
+                        <>
+                          <Briefcase className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm">{contact.title}</span>
+                        </>
+                      ) : (
+                        <span className="text-sm text-muted-foreground">—</span>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-col">
@@ -155,53 +121,12 @@ export function AdminContactsTable() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <a
-                      href={`mailto:${contact.email}`}
-                      className="text-sm text-primary hover:underline flex items-center gap-1.5"
-                    >
-                      <Mail className="h-3 w-3 flex-shrink-0" />
-                      <span className="truncate max-w-[200px]">{contact.email}</span>
-                    </a>
-                  </TableCell>
-                  <TableCell>
-                    {contact.phone ? (
-                      <a
-                        href={`tel:${contact.phone}`}
-                        className="text-sm text-primary hover:underline flex items-center gap-1.5"
-                      >
-                        <Phone className="h-3 w-3 flex-shrink-0" />
-                        {contact.phone}
-                      </a>
-                    ) : (
-                      <span className="text-sm text-muted-foreground">—</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    {contact.emailType ? (
-                      <Badge variant="outline" className="capitalize text-xs">
-                        {contact.emailType}
-                      </Badge>
-                    ) : (
-                      <span className="text-sm text-muted-foreground">—</span>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <span className="text-xs text-muted-foreground">
-                      {format(new Date(contact.createdAt), 'MMM d, yyyy')}
+                    <span className="text-sm text-muted-foreground truncate max-w-[250px] block">
+                      {contact.email}
                     </span>
                   </TableCell>
                   <TableCell>
-                    {contact.contactFormUrl && (
-                      <a
-                        href={contact.contactFormUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
-                      >
-                        Form
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    )}
+                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
                   </TableCell>
                 </TableRow>
               ))
@@ -213,10 +138,11 @@ export function AdminContactsTable() {
       {/* Pagination */}
       {data && data.totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <div className="text-sm text-muted-foreground">
-            Showing {((data.page - 1) * data.pageSize) + 1} to {Math.min(data.page * data.pageSize, data.total)} of {data.total} contacts
-          </div>
-          <div className="flex items-center gap-2">
+          <p className="text-sm text-muted-foreground">
+            Showing {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, data.total)} of{' '}
+            {data.total} contacts
+          </p>
+          <div className="flex gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -225,11 +151,6 @@ export function AdminContactsTable() {
             >
               Previous
             </Button>
-            <div className="flex items-center gap-1">
-              <span className="text-sm font-medium">{data.page}</span>
-              <span className="text-sm text-muted-foreground">/</span>
-              <span className="text-sm text-muted-foreground">{data.totalPages}</span>
-            </div>
             <Button
               variant="outline"
               size="sm"
@@ -244,4 +165,3 @@ export function AdminContactsTable() {
     </div>
   );
 }
-

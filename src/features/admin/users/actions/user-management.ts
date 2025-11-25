@@ -413,10 +413,8 @@ export async function deleteUser(userId: string): Promise<ActionsResponse<void>>
             try {
                 const invitationId = user.clerkId.replace('pending_', '');
                 await clerkClient.invitations.revokeInvitation(invitationId);
-            } catch (error: unknown) {
-                const err = error as { message?: string };
-                // Invitation might already be expired or revoked, continue
-                console.log('Could not revoke invitation:', err.message);
+            } catch {
+                // Invitation might already be expired or revoked, continue silently
             }
         }
 

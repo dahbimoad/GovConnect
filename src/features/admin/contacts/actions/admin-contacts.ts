@@ -11,8 +11,7 @@ export interface GetAdminContactsParams {
   pageSize: number;
   search?: string;
   agencyId?: string;
-  emailType?: string;
-  sortBy?: 'firstName' | 'lastName' | 'title' | 'createdAt';
+  sortBy?: 'firstName' | 'lastName' | 'createdAt';
   sortOrder?: 'asc' | 'desc';
 }
 
@@ -21,19 +20,12 @@ export interface AdminContactListItem {
   firstName: string;
   lastName: string;
   email: string;
-  phone: string | null;
   title: string | null;
-  department: string | null;
-  emailType: string | null;
-  contactFormUrl: string | null;
-  agencyId: string;
   createdAt: Date;
-  updatedAt: Date;
   agency: {
     id: string;
     name: string;
     state: string;
-    stateCode: string | null;
     type: string;
   };
 }
@@ -47,8 +39,7 @@ export interface GetAdminContactsResponse {
 }
 
 /**
- * Get all contacts for admin with full email/phone (no obfuscation)
- * Admin-only access
+ * Get all contacts for admin - Clean list view
  */
 export async function getAdminContacts(
   params: GetAdminContactsParams
@@ -56,7 +47,6 @@ export async function getAdminContacts(
   try {
     const user = await requireDbUser();
 
-    // Check admin permission
     if (user.role !== UserRole.ADMIN) {
       return createErrorResponse('Unauthorized: Admin access required');
     }
@@ -66,47 +56,60 @@ export async function getAdminContacts(
       pageSize,
       search,
       agencyId,
-      emailType,
       sortBy = 'lastName',
       sortOrder = 'asc',
     } = params;
 
-    // Build where clause
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const where: any = {};
 
     if (search) {
-      where.OR = [
-        { firstName: { contains: search, mode: 'insensitive' } },
-        { lastName: { contains: search, mode: 'insensitive' } },
-        { email: { contains: search, mode: 'insensitive' } },
-        { title: { contains: search, mode: 'insensitive' } },
-        { department: { contains: search, mode: 'insensitive' } },
-      ];
+      // Split search into words for full name matching
+      const searchWords = search.trim().split(/\s+/);
+      
+      if (searchWords.length > 1) {
+        // Multiple words: search across firstName AND lastName
+        where.AND = searchWords.map(word => ({
+          OR: [
+            { firstName: { contains: word, mode: 'insensitive' } },
+            { lastName: { contains: word, mode: 'insensitive' } },
+            { email: { contains: word, mode: 'insensitive' } },
+            { title: { contains: word, mode: 'insensitive' } },
+          ],
+        }));
+      } else {
+        // Single word: search in any field
+        where.OR = [
+          { firstName: { contains: search, mode: 'insensitive' } },
+          { lastName: { contains: search, mode: 'insensitive' } },
+          { email: { contains: search, mode: 'insensitive' } },
+          { title: { contains: search, mode: 'insensitive' } },
+        ];
+      }
     }
 
     if (agencyId) {
       where.agencyId = agencyId;
     }
 
-    if (emailType) {
-      where.emailType = emailType;
-    }
-
-    // Fetch contacts and total count
     const [contacts, total] = await Promise.all([
       prisma.contact.findMany({
         where,
         skip: (page - 1) * pageSize,
         take: pageSize,
         orderBy: { [sortBy]: sortOrder },
-        include: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          title: true,
+          createdAt: true,
           agency: {
             select: {
               id: true,
               name: true,
               state: true,
-              stateCode: true,
               type: true,
             },
           },
@@ -130,3 +133,65 @@ export async function getAdminContacts(
   }
 }
 
+/**
+ * Get single contact with ALL details
+ */
+export async function getContactDetails(
+  contactId: string
+): Promise<ActionsResponse<{
+  contact: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string | null;
+    title: string | null;
+    department: string | null;
+    emailType: string | null;
+    contactFormUrl: string | null;
+    firmId: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+    agency: {
+      id: string;
+      name: string;
+      state: string;
+      stateCode: string | null;
+      type: string;
+      county: string | null;
+    };
+  };
+}>> {
+  try {
+    const user = await requireDbUser();
+
+    if (user.role !== UserRole.ADMIN) {
+      return createErrorResponse('Unauthorized: Admin access required');
+    }
+
+    const contact = await prisma.contact.findUnique({
+      where: { id: contactId },
+      include: {
+        agency: {
+          select: {
+            id: true,
+            name: true,
+            state: true,
+            stateCode: true,
+            type: true,
+            county: true,
+          },
+        },
+      },
+    });
+
+    if (!contact) {
+      return createErrorResponse('Contact not found');
+    }
+
+    return createSuccessResponse({ contact });
+  } catch (error) {
+    console.error('Error fetching contact details:', error);
+    return createErrorResponse('Failed to fetch contact details');
+  }
+}

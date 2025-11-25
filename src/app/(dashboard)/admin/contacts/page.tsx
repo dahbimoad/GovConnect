@@ -31,40 +31,16 @@ export default async function AdminContactsPage() {
                 </div>
             </div>
 
-            {/* Info Card */}
-            <Card className="border-blue-500/20 bg-blue-500/5">
-                <CardContent className="pt-6">
-                    <div className="flex items-start gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-500/10">
-                            <Users2 className="h-5 w-5 text-blue-500" />
-                        </div>
-                        <div className="space-y-1">
-                            <h3 className="font-semibold text-foreground">Admin Access</h3>
-                            <p className="text-sm text-muted-foreground">
-                                As an admin, you have full access to all contact information without unlock limits. 
-                                Email and phone numbers are always visible for data management purposes.
-                            </p>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
-
             {/* Contacts Table */}
             <Card>
                 <CardHeader>
                     <CardTitle>All Contacts</CardTitle>
                     <CardDescription>
-                        View and manage contacts with full email and phone access
+                        Browse and search through all contacts. Click on any contact to view full details.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Suspense
-                        fallback={
-                            <div className="flex items-center justify-center py-8">
-                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                            </div>
-                        }
-                    >
+                    <Suspense fallback={<div>Loading...</div>}>
                         <AdminContactsTable />
                     </Suspense>
                 </CardContent>

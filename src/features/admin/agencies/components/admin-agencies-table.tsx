@@ -51,7 +51,6 @@ export function AdminAgenciesTable() {
     router.push(`/admin/agencies/${agencyId}`);
   };
 
-  // Static filters - you can make these dynamic later
   const states = ['ALL', 'Washington', 'Ohio', 'Michigan', 'California', 'Arizona'];
   const types = ['ALL', 'City', 'County'];
 
