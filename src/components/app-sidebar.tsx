@@ -24,14 +24,25 @@ export default function AppSidebar() {
                             href="/"
                             className="flex items-center group-data-[collapsible=icon]:justify-center"
                         >
+                            {/* Light mode logo */}
                             <Image
                                 src="/logo.svg"
                                 alt="GovConnect"
                                 width={160}
                                 height={36}
-                                className="h-9 w-auto group-data-[collapsible=icon]:hidden"
+                                className="h-9 w-auto group-data-[collapsible=icon]:hidden dark:hidden"
                                 priority
                             />
+                            {/* Dark mode logo */}
+                            <Image
+                                src="/logo-dark.svg"
+                                alt="GovConnect"
+                                width={160}
+                                height={36}
+                                className="hidden h-9 w-auto group-data-[collapsible=icon]:hidden dark:block"
+                                priority
+                            />
+                            {/* Icon only when collapsed */}
                             <Image
                                 src="/icon.svg"
                                 alt="GovConnect"

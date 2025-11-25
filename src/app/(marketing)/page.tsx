@@ -16,7 +16,15 @@ export default function MarketingPage() {
                             alt="GovConnect"
                             width={160}
                             height={36}
-                            className="h-8 w-auto"
+                            className="h-8 w-auto dark:hidden"
+                            priority
+                        />
+                        <Image
+                            src="/logo-dark.svg"
+                            alt="GovConnect"
+                            width={160}
+                            height={36}
+                            className="hidden h-8 w-auto dark:block"
                             priority
                         />
                     </Link>
