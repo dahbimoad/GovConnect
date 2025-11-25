@@ -12,9 +12,7 @@ export interface GetAdminAgenciesParams {
   search?: string;
   state?: string;
   type?: string;
-  county?: string;
-  status?: string;
-  sortBy?: 'name' | 'state' | 'type' | 'population' | 'createdAt';
+  sortBy?: 'name' | 'state' | 'type' | 'createdAt';
   sortOrder?: 'asc' | 'desc';
 }
 
@@ -24,17 +22,8 @@ export interface AdminAgencyListItem {
   state: string;
   stateCode: string | null;
   type: string;
-  population: number | null;
   county: string | null;
-  website: string | null;
-  phone: string | null;
-  mailingAddress: string | null;
-  physicalAddress: string | null;
-  totalSchools: number | null;
-  totalStudents: number | null;
-  status: string | null;
   createdAt: Date;
-  updatedAt: Date;
   _count: {
     contacts: number;
   };
@@ -49,8 +38,7 @@ export interface GetAdminAgenciesResponse {
 }
 
 /**
- * Get all agencies for admin with more fields than user view
- * Admin-only access
+ * Get all agencies for admin - Clean list view
  */
 export async function getAdminAgencies(
   params: GetAdminAgenciesParams
@@ -58,7 +46,6 @@ export async function getAdminAgencies(
   try {
     const user = await requireDbUser();
 
-    // Check admin permission
     if (user.role !== UserRole.ADMIN) {
       return createErrorResponse('Unauthorized: Admin access required');
     }
@@ -69,13 +56,10 @@ export async function getAdminAgencies(
       search,
       state,
       type,
-      county,
-      status,
       sortBy = 'name',
       sortOrder = 'asc',
     } = params;
 
-    // Build where clause
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const where: any = {};
 
@@ -84,7 +68,6 @@ export async function getAdminAgencies(
         { name: { contains: search, mode: 'insensitive' } },
         { state: { contains: search, mode: 'insensitive' } },
         { county: { contains: search, mode: 'insensitive' } },
-        { stateCode: { contains: search, mode: 'insensitive' } },
       ];
     }
 
@@ -96,22 +79,20 @@ export async function getAdminAgencies(
       where.type = type;
     }
 
-    if (county) {
-      where.county = county;
-    }
-
-    if (status) {
-      where.status = status;
-    }
-
-    // Fetch agencies and total count
     const [agencies, total] = await Promise.all([
       prisma.agency.findMany({
         where,
         skip: (page - 1) * pageSize,
         take: pageSize,
         orderBy: { [sortBy]: sortOrder },
-        include: {
+        select: {
+          id: true,
+          name: true,
+          state: true,
+          stateCode: true,
+          type: true,
+          county: true,
+          createdAt: true,
           _count: {
             select: { contacts: true },
           },
@@ -135,3 +116,83 @@ export async function getAdminAgencies(
   }
 }
 
+/**
+ * Get single agency with ALL details + contacts
+ */
+export async function getAgencyDetails(
+  agencyId: string
+): Promise<ActionsResponse<{
+  agency: {
+    id: string;
+    name: string;
+    state: string;
+    stateCode: string | null;
+    type: string;
+    population: number | null;
+    county: string | null;
+    website: string | null;
+    phone: string | null;
+    mailingAddress: string | null;
+    physicalAddress: string | null;
+    totalSchools: number | null;
+    totalStudents: number | null;
+    gradeSpan: string | null;
+    studentTeacherRatio: number | null;
+    locale: string | null;
+    csaCbsa: string | null;
+    domainName: string | null;
+    supervisoryUnion: string | null;
+    status: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+  };
+  contacts: Array<{
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string | null;
+    title: string | null;
+    department: string | null;
+  }>;
+}>> {
+  try {
+    const user = await requireDbUser();
+
+    if (user.role !== UserRole.ADMIN) {
+      return createErrorResponse('Unauthorized: Admin access required');
+    }
+
+    const agency = await prisma.agency.findUnique({
+      where: { id: agencyId },
+      include: {
+        contacts: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            phone: true,
+            title: true,
+            department: true,
+          },
+          orderBy: {
+            lastName: 'asc',
+          },
+        },
+      },
+    });
+
+    if (!agency) {
+      return createErrorResponse('Agency not found');
+    }
+
+    return createSuccessResponse({
+      agency,
+      contacts: agency.contacts,
+    });
+  } catch (error) {
+    console.error('Error fetching agency details:', error);
+    return createErrorResponse('Failed to fetch agency details');
+  }
+}

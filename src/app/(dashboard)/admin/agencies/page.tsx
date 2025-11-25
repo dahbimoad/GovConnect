@@ -36,17 +36,11 @@ export default async function AdminAgenciesPage() {
                 <CardHeader>
                     <CardTitle>All Agencies</CardTitle>
                     <CardDescription>
-                        View and manage agencies with extended details including addresses, contact info, and statistics
+                        Browse and search through all agencies. Click on any agency to view full details.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Suspense
-                        fallback={
-                            <div className="flex items-center justify-center py-8">
-                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                            </div>
-                        }
-                    >
+                    <Suspense fallback={<div>Loading...</div>}>
                         <AdminAgenciesTable />
                     </Suspense>
                 </CardContent>
