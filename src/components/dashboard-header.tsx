@@ -16,12 +16,17 @@ import { cn } from "@/lib/utils";
 
 export default function DashboardHeader() {
     const { data: user } = useDbUser();
-    const { data: usageResponse, isLoading: isLoadingUsage } = useUsage();
-    
-    const usageData = usageResponse?.status === 'SUCCESS' ? usageResponse.data : null;
     
     // Admins don't need to see usage stats or tier
     const isAdmin = user?.role === UserRole.ADMIN;
+    
+    // Only fetch usage data for non-admin users
+    const shouldFetchUsage = !isAdmin && user !== undefined;
+    const { data: usageResponse, isLoading: isLoadingUsage } = useUsage({ 
+        enabled: shouldFetchUsage 
+    });
+    
+    const usageData = usageResponse?.status === 'SUCCESS' ? usageResponse.data : null;
 
     // Tier badge config
     const getTierConfig = (tier?: UserTier) => {
