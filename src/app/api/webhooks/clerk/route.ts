@@ -2,7 +2,7 @@ import { Webhook } from 'svix';
 import { headers } from 'next/headers';
 import { WebhookEvent } from '@clerk/nextjs/server';
 import { prisma } from '@/lib/prisma';
-import { UserRole, UserTier } from '@/lib/types/user.type';
+import { UserRole, UserTier, isValidUserRole, isValidUserTier } from '@/lib/types/user.type';
 import { CLERK_CONFIG } from '@/lib/config/env';
 
 export async function POST(req: Request) {
@@ -73,6 +73,18 @@ export async function POST(req: Request) {
             where: { email },
         });
 
+        // Safely validate and assign role/tier from metadata
+        const pendingRole = public_metadata?.pendingRole;
+        const pendingTier = public_metadata?.pendingTier;
+
+        const assignedRole = (typeof pendingRole === 'string' && isValidUserRole(pendingRole))
+            ? pendingRole
+            : UserRole.USER;
+
+        const assignedTier = (typeof pendingTier === 'string' && isValidUserTier(pendingTier))
+            ? pendingTier
+            : UserTier.FREE;
+
         if (existingUser && existingUser.clerkId.startsWith('pending_')) {
             // User accepted invitation - update with real Clerk ID
             await prisma.user.update({
@@ -98,8 +110,8 @@ export async function POST(req: Request) {
                     email,
                     firstName: first_name,
                     lastName: last_name,
-                    role: public_metadata?.pendingRole as UserRole || UserRole.USER,
-                    tier: public_metadata?.pendingTier as UserTier || UserTier.FREE,
+                    role: assignedRole,
+                    tier: assignedTier,
                 },
             });
         }
