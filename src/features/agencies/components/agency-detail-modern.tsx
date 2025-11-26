@@ -28,17 +28,41 @@ interface AgencyDetailModernProps {
 }
 
 export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
-  const { data: response, isLoading } = useAgencyById(agencyId);
+  const [searchContact, setSearchContact] = useState('');
+  const [page, setPage] = useState(1);
+  const [unlockingContactId, setUnlockingContactId] = useState<string | null>(null);
+  
+  const pageSize = 12;
+  
+  const { data: response, isLoading } = useAgencyById({
+    agencyId,
+    page,
+    pageSize,
+    search: searchContact || undefined,
+  });
+  
   const { data: canUnlockResponse } = useCanUnlock();
   const unlockMutation = useUnlockContact();
-  const [searchContact, setSearchContact] = useState('');
-  const [unlockingContactId, setUnlockingContactId] = useState<string | null>(null);
 
   if (isLoading) {
-    return <LoadingSkeleton />;
+    return (
+      <div className="space-y-8">
+        <div className="rounded-xl border p-8 space-y-6 animate-pulse">
+          <div className="space-y-3">
+            <div className="h-10 w-[400px] bg-muted rounded" />
+            <div className="h-5 w-[300px] bg-muted rounded" />
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="h-24 bg-muted rounded" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
   }
 
-  if (!response || response.status !== 'SUCCESS') {
+  if (!response || response.status !== 'SUCCESS' || !response.data) {
     return (
       <div className="flex items-center justify-center py-12">
         <p className="text-muted-foreground">Failed to load agency details</p>
@@ -46,7 +70,7 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
     );
   }
 
-  const agency = response.data;
+  const { agency, contacts, pagination } = response.data;
   
   if (!agency) {
     return (
@@ -58,19 +82,10 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
 
   const canUnlock = canUnlockResponse?.status === 'SUCCESS' && canUnlockResponse.data ? canUnlockResponse.data.canUnlock : false;
 
-  // Filter contacts based on search (includes name, title, department, and email)
-  const filteredContacts = agency.contacts.filter((contact) => {
-    if (!searchContact) return true;
-    const searchLower = searchContact.toLowerCase();
-    return (
-      contact.firstName.toLowerCase().includes(searchLower) ||
-      contact.lastName.toLowerCase().includes(searchLower) ||
-      contact.title?.toLowerCase().includes(searchLower) ||
-      contact.department?.toLowerCase().includes(searchLower) ||
-      contact.email.toLowerCase().includes(searchLower) ||
-      contact.phone?.toLowerCase().includes(searchLower)
-    );
-  });
+  const handleSearchChange = (value: string) => {
+    setSearchContact(value);
+    setPage(1); // Reset to first page on search
+  };
 
   const handleUnlock = async (contactId: string) => {
     setUnlockingContactId(contactId);
@@ -122,7 +137,7 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
             <div className="flex items-center gap-3 p-4 rounded-lg bg-background/50 border">
               <Users2 className="h-5 w-5 text-primary" />
               <div>
-                <p className="text-2xl font-bold">{agency.contacts.length}</p>
+                <p className="text-2xl font-bold">{pagination.total}</p>
                 <p className="text-xs text-muted-foreground">Contacts</p>
               </div>
             </div>
@@ -162,26 +177,26 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
           <div>
             <h2 className="text-2xl font-bold tracking-tight">Contacts</h2>
             <p className="text-sm text-muted-foreground">
-              Connect with {agency.contacts.length} {agency.contacts.length === 1 ? 'person' : 'people'} at this agency
+              Connect with {pagination.total} {pagination.total === 1 ? 'person' : 'people'} at this agency
             </p>
           </div>
         </div>
 
         {/* Search Contacts */}
-        {agency.contacts.length > 4 && (
+        {pagination.total > 0 && (
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search contacts by name, title, or department..."
+              placeholder="Search contacts by name, title, email, or department..."
               value={searchContact}
-              onChange={(e) => setSearchContact(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="pl-9"
             />
           </div>
         )}
 
         {/* Contacts Grid */}
-        {filteredContacts.length === 0 ? (
+        {contacts.length === 0 ? (
           <Card className="border-dashed">
             <CardContent className="flex flex-col items-center justify-center py-12">
               <User className="h-12 w-12 text-muted-foreground mb-4" />
@@ -191,8 +206,9 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredContacts.map((contact) => (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {contacts.map((contact: typeof contacts[0]) => (
               <Card
                 key={contact.id}
                 className="group hover:shadow-md transition-all hover:border-primary/30"
@@ -280,8 +296,33 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
                   )}
                 </CardContent>
               </Card>
-            ))}
-          </div>
+              ))}
+            </div>
+
+            {/* Pagination */}
+            {pagination.totalPages > 1 && (
+              <div className="flex items-center justify-center gap-2 pt-6">
+                <Button
+                  variant="outline"
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page === 1 || isLoading}
+                >
+                  Previous
+                </Button>
+                <div className="flex items-center gap-2 px-4">
+                  <span className="text-sm font-medium">Page {page}</span>
+                  <span className="text-sm text-muted-foreground">of {pagination.totalPages}</span>
+                </div>
+                <Button
+                  variant="outline"
+                  onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
+                  disabled={page === pagination.totalPages || isLoading}
+                >
+                  Next
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

@@ -119,51 +119,95 @@ export async function getAgencies(
   }
 }
 
+export interface GetAgencyByIdParams {
+  agencyId: string;
+  page?: number;
+  pageSize?: number;
+  search?: string;
+}
+
+export interface AgencyWithContactsResponse {
+  agency: Agency;
+  contacts: Array<{
+    id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string | null;
+    title: string | null;
+    department: string | null;
+    isUnlocked: boolean;
+  }>;
+  pagination: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+}
+
 /**
- * Get a single agency by ID with its contacts
+ * Get a single agency by ID with paginated contacts
  */
 export async function getAgencyById(
-  agencyId: string
-): Promise<ActionsResponse<Agency & { contacts: Array<{
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string | null;
-  title: string | null;
-  department: string | null;
-  isUnlocked: boolean;
-}> }>> {
+  params: GetAgencyByIdParams
+): Promise<ActionsResponse<AgencyWithContactsResponse>> {
   try {
     // Verify user is authenticated
     const user = await requireDbUser();
 
+    const { agencyId, page = 1, pageSize = 12, search } = params;
+
+    // Get agency basic info
     const agency = await prisma.agency.findUnique({
       where: { id: agencyId },
-      include: {
-        contacts: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            email: true,
-            phone: true,
-            title: true,
-            department: true,
-          },
-        },
-      },
     });
 
     if (!agency) {
       return createErrorResponse('Agency not found');
     }
 
+    // Build where clause for contacts search
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const where: any = {
+      agencyId,
+    };
+
+    if (search) {
+      where.OR = [
+        { firstName: { contains: search, mode: 'insensitive' } },
+        { lastName: { contains: search, mode: 'insensitive' } },
+        { email: { contains: search, mode: 'insensitive' } },
+        { title: { contains: search, mode: 'insensitive' } },
+        { department: { contains: search, mode: 'insensitive' } },
+      ];
+    }
+
+    // Fetch contacts with pagination
+    const [contacts, totalContacts] = await Promise.all([
+      prisma.contact.findMany({
+        where,
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        orderBy: { lastName: 'asc' },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          phone: true,
+          title: true,
+          department: true,
+        },
+      }),
+      prisma.contact.count({ where }),
+    ]);
+
     // Get unlocked contacts for this user
     const unlockedContacts = await prisma.contactUnlock.findMany({
       where: {
         userId: user.id,
-        contactId: { in: agency.contacts.map((c) => c.id) },
+        contactId: { in: contacts.map((c) => c.id) },
       },
       select: { contactId: true },
     });
@@ -171,14 +215,22 @@ export async function getAgencyById(
     const unlockedContactIds = new Set(unlockedContacts.map((uc) => uc.contactId));
 
     // Add isUnlocked status to contacts
-    const contactsWithUnlockStatus = agency.contacts.map((contact) => ({
+    const contactsWithUnlockStatus = contacts.map((contact) => ({
       ...contact,
       isUnlocked: unlockedContactIds.has(contact.id),
     }));
 
+    const totalPages = Math.ceil(totalContacts / pageSize);
+
     return createSuccessResponse({
-      ...agency,
+      agency,
       contacts: contactsWithUnlockStatus,
+      pagination: {
+        total: totalContacts,
+        page,
+        pageSize,
+        totalPages,
+      },
     });
   } catch (error) {
     console.error('Error fetching agency:', error);
