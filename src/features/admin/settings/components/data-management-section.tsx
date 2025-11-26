@@ -13,8 +13,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  Database,
   Download,
+  Filter,
   Upload,
   FileSpreadsheet,
   Loader2,
@@ -23,7 +23,6 @@ import {
   Building2,
   Users,
   UserCog,
-  Filter,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';

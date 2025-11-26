@@ -1,10 +1,9 @@
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { UserButton } from '@clerk/nextjs';
-import { Shield, Mail, Calendar, Key, Lock } from 'lucide-react';
+import { Shield, Mail, Calendar, Lock } from 'lucide-react';
 import { format } from 'date-fns';
 import type { UserRole } from '@/lib/types/user.type';
 

@@ -2,7 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { requireDbUser } from '@/lib/auth/user';
-import { UserRole, UserStatus } from '@prisma/client';
+import { UserRole, UserStatus, UserTier } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 import { format } from 'date-fns';
@@ -67,7 +67,7 @@ export async function exportAgencies(filters?: {
     }
 
     // Build where clause based on filters
-    const where: any = {};
+    const where: { state?: string; type?: string } = {};
     if (filters?.state) {
       where.state = filters.state;
     }
@@ -139,7 +139,7 @@ export async function exportContacts(filters?: {
     }
 
     // Build where clause based on filters
-    const where: any = {};
+    const where: { agencyId?: string; agency?: { state?: string } } = {};
     if (filters?.agencyId) {
       where.agencyId = filters.agencyId;
     }
@@ -224,12 +224,12 @@ export async function exportUsers(filters?: {
     }
 
     // Build where clause based on filters
-    const where: any = {};
+    const where: { role?: UserRole; tier?: UserTier; status?: UserStatus } = {};
     if (filters?.role) {
       where.role = filters.role;
     }
     if (filters?.tier) {
-      where.tier = filters.tier;
+      where.tier = filters.tier as UserTier;
     }
     if (filters?.status) {
       where.status = filters.status;
@@ -307,14 +307,14 @@ export async function importContacts(csvData: string): Promise<
     }
 
     // Parse CSV using proper parser (handles commas in quotes, etc.)
-    let records: any[];
+    let records: Record<string, string>[];
     try {
       records = parse(csvData, {
         columns: true,
         skip_empty_lines: true,
         trim: true,
         relax_quotes: true,
-      });
+      }) as Record<string, string>[];
     } catch (error) {
       return createErrorResponse('Invalid CSV format: ' + (error instanceof Error ? error.message : 'Parse error'));
     }
@@ -437,14 +437,14 @@ export async function importAgencies(csvData: string): Promise<
     }
 
     // Parse CSV using proper parser (handles commas in quotes, etc.)
-    let records: any[];
+    let records: Record<string, string>[];
     try {
       records = parse(csvData, {
         columns: true,
         skip_empty_lines: true,
         trim: true,
         relax_quotes: true,
-      });
+      }) as Record<string, string>[];
     } catch (error) {
       return createErrorResponse('Invalid CSV format: ' + (error instanceof Error ? error.message : 'Parse error'));
     }
