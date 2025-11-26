@@ -1,12 +1,15 @@
 // Re-export Prisma types as single source of truth
 import type { User } from '@prisma/client';
-import { UserRole as PrismaUserRole, UserTier as PrismaUserTier } from '@prisma/client';
+import { UserRole as PrismaUserRole, UserTier as PrismaUserTier, UserStatus as PrismaUserStatus } from '@prisma/client';
 
 export type UserRole = PrismaUserRole;
 export const UserRole = PrismaUserRole;
 
 export type UserTier = PrismaUserTier;
 export const UserTier = PrismaUserTier;
+
+export type UserStatus = PrismaUserStatus;
+export const UserStatus = PrismaUserStatus;
 
 // Re-export User type
 export type { User };

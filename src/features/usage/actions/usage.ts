@@ -141,7 +141,8 @@ export async function canUnlockContact(contactId: string): Promise<ActionsRespon
 }
 
 /**
- * Upgrade user's tier (simulated upgrade without payment processing)
+ * Upgrade or change user's tier (simulated without payment processing)
+ * Allows: FREE -> PRO, PRO -> ENTERPRISE, ENTERPRISE -> FREE (cancel)
  */
 export async function upgradeUserTier(tier: UserTier): Promise<ActionsResponse<{ tier: UserTier }>> {
   try {
@@ -152,15 +153,23 @@ export async function upgradeUserTier(tier: UserTier): Promise<ActionsResponse<{
       return createErrorResponse('Invalid tier');
     }
 
-    // Prevent downgrading
+    // Prevent same tier
+    if (tier === user.tier) {
+      return createErrorResponse('You are already on this tier');
+    }
+
     const tierHierarchy = {
       [UserTier.FREE]: 0,
       [UserTier.PRO]: 1,
       [UserTier.ENTERPRISE]: 2,
     };
 
-    if (tierHierarchy[tier] <= tierHierarchy[user.tier]) {
-      return createErrorResponse('Cannot downgrade or upgrade to same tier');
+    // Only allow upgrades OR cancellation (ENTERPRISE -> FREE)
+    const isUpgrade = tierHierarchy[tier] > tierHierarchy[user.tier];
+    const isCancellation = user.tier === UserTier.ENTERPRISE && tier === UserTier.FREE;
+
+    if (!isUpgrade && !isCancellation) {
+      return createErrorResponse('Invalid tier change');
     }
 
     // Update user tier
@@ -171,7 +180,7 @@ export async function upgradeUserTier(tier: UserTier): Promise<ActionsResponse<{
 
     return createSuccessResponse({ tier });
   } catch (error) {
-    console.error('Error upgrading user tier:', error);
-    return createErrorResponse('Failed to upgrade tier');
+    console.error('Error changing user tier:', error);
+    return createErrorResponse('Failed to change tier');
   }
 }
