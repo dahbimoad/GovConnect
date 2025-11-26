@@ -20,7 +20,7 @@ export function useContacts(params: GetContactsParams) {
 }
 
 /**
- * Hook to unlock a contact
+ * Hook to unlock a contact with optimistic updates
  */
 export function useUnlockContact() {
   const queryClient = useQueryClient();
@@ -28,6 +28,33 @@ export function useUnlockContact() {
   return useMutation<ActionsResponse<UnlockContactResponse>, Error, string>({
     mutationFn: async (contactId: string) => {
       return await unlockContact(contactId);
+    },
+    // Optimistic update - update UI immediately before server responds
+    onMutate: async (contactId: string) => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['agency'] });
+      
+      // Snapshot previous value
+      const previousAgency = queryClient.getQueryData(['agency']);
+      
+      // Optimistically update agency data
+      queryClient.setQueriesData({ queryKey: ['agency'] }, (old: any) => {
+        if (!old?.data?.contacts) return old;
+        
+        return {
+          ...old,
+          data: {
+            ...old.data,
+            contacts: old.data.contacts.map((contact: any) =>
+              contact.id === contactId
+                ? { ...contact, isUnlocked: true }
+                : contact
+            ),
+          },
+        };
+      });
+      
+      return { previousAgency };
     },
     onSuccess: (response) => {
       if (response.status === 'SUCCESS') {
@@ -47,7 +74,12 @@ export function useUnlockContact() {
         });
       }
     },
-    onError: (error) => {
+    onError: (error, contactId, context: any) => {
+      // Rollback optimistic update on error
+      if (context?.previousAgency) {
+        queryClient.setQueryData(['agency'], context.previousAgency);
+      }
+      
       toast.error('Error unlocking contact', {
         description: error.message,
       });

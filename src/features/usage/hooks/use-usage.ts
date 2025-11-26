@@ -51,19 +51,51 @@ export function useCanUnlock() {
 }
 
 /**
- * Hook to unlock a contact
+ * Hook to unlock a contact with optimistic updates
  */
 export function useUnlockContact() {
   const queryClient = useQueryClient();
   
   return useMutation({
     mutationFn: (contactId: string) => unlockContact(contactId),
+    // Optimistic update for instant UI feedback
+    onMutate: async () => {
+      // Cancel outgoing queries
+      await queryClient.cancelQueries({ queryKey: ['daily-usage'] });
+      
+      // Snapshot previous value
+      const previousUsage = queryClient.getQueryData(['daily-usage']);
+      
+      // Optimistically update usage
+      queryClient.setQueryData(['daily-usage'], (old: any) => {
+        if (!old?.data) return old;
+        
+        return {
+          ...old,
+          data: {
+            ...old.data,
+            unlockCount: old.data.unlockCount + 1,
+            remaining: Math.max(0, old.data.remaining - 1),
+          },
+        };
+      });
+      
+      return { previousUsage };
+    },
     onSuccess: () => {
-      // Invalidate and refetch
+      // Refetch with real data from server
       queryClient.invalidateQueries({ queryKey: ['daily-usage'] });
       queryClient.invalidateQueries({ queryKey: ['can-unlock'] });
       queryClient.invalidateQueries({ queryKey: ['agency'] });
       queryClient.invalidateQueries({ queryKey: ['contacts'] });
+      queryClient.invalidateQueries({ queryKey: ['unlocked-contacts'] });
+      queryClient.invalidateQueries({ queryKey: ['unlocked-contacts-stats'] });
+    },
+    onError: (err, contactId, context: any) => {
+      // Rollback on error
+      if (context?.previousUsage) {
+        queryClient.setQueryData(['daily-usage'], context.previousUsage);
+      }
     },
   });
 }

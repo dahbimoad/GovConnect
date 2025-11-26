@@ -32,6 +32,7 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
   const { data: canUnlockResponse } = useCanUnlock();
   const unlockMutation = useUnlockContact();
   const [searchContact, setSearchContact] = useState('');
+  const [unlockingContactId, setUnlockingContactId] = useState<string | null>(null);
 
   if (isLoading) {
     return <LoadingSkeleton />;
@@ -72,6 +73,7 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
   });
 
   const handleUnlock = async (contactId: string) => {
+    setUnlockingContactId(contactId);
     try {
       const result = await unlockMutation.mutateAsync(contactId);
       if (result.status === 'SUCCESS') {
@@ -81,6 +83,8 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
       }
     } catch {
       toast.error('An error occurred');
+    } finally {
+      setUnlockingContactId(null);
     }
   };
 
@@ -240,9 +244,9 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
                             variant="outline"
                             className="w-full gap-2"
                             onClick={() => handleUnlock(contact.id)}
-                            disabled={!canUnlock || unlockMutation.isPending}
+                            disabled={!canUnlock || unlockingContactId === contact.id}
                           >
-                            {unlockMutation.isPending ? (
+                            {unlockingContactId === contact.id ? (
                               <>
                                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
                                 Unlocking...
