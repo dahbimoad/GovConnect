@@ -23,7 +23,7 @@ export default function DashboardHeader() {
     // Only fetch usage data for non-admin users
     const shouldFetchUsage = !isAdmin && user !== undefined;
     const { data: usageResponse, isLoading: isLoadingUsage } = useUsage({ 
-        enabled: shouldFetchUsage 
+        enabled: shouldFetchUsage
     });
     
     const usageData = usageResponse?.status === 'SUCCESS' ? usageResponse.data : null;

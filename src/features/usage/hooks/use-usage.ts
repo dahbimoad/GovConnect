@@ -16,8 +16,9 @@ export function useUsage(options?: { enabled?: boolean }) {
       const response = await getDailyUsage();
       return response;
     },
-    staleTime: 30000, // 30 seconds - refresh frequently for real-time updates
-    refetchInterval: 60000, // Refetch every minute
+    staleTime: 5000, // 5 seconds - more aggressive for real-time feel
+    refetchInterval: 15000, // Refetch every 15 seconds for near real-time updates
+    refetchOnWindowFocus: true, // Refetch when user returns to tab
     enabled: options?.enabled ?? true, // Allow disabling the query
   });
 }

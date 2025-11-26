@@ -15,7 +15,7 @@ export function useContacts(params: GetContactsParams) {
       const response = await getContacts(params);
       return response;
     },
-    staleTime: 300000, // 5 minutes
+    staleTime: 300000, // 5 minutes - contacts don't change frequently
   });
 }
 
@@ -31,9 +31,12 @@ export function useUnlockContact() {
     },
     onSuccess: (response) => {
       if (response.status === 'SUCCESS') {
-        // Invalidate contacts and usage queries
+        // Invalidate all queries that show unlock status or usage
         queryClient.invalidateQueries({ queryKey: ['contacts'] });
+        queryClient.invalidateQueries({ queryKey: ['agency'] });
         queryClient.invalidateQueries({ queryKey: ['daily-usage'] });
+        queryClient.invalidateQueries({ queryKey: ['unlocked-contacts'] });
+        queryClient.invalidateQueries({ queryKey: ['unlocked-contacts-stats'] });
         
         toast.success('Contact unlocked!', {
           description: `You have ${response.data?.remaining} unlocks remaining today.`,

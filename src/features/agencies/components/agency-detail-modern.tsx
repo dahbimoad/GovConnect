@@ -57,7 +57,7 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
 
   const canUnlock = canUnlockResponse?.status === 'SUCCESS' && canUnlockResponse.data ? canUnlockResponse.data.canUnlock : false;
 
-  // Filter contacts based on search
+  // Filter contacts based on search (includes name, title, department, and email)
   const filteredContacts = agency.contacts.filter((contact) => {
     if (!searchContact) return true;
     const searchLower = searchContact.toLowerCase();
@@ -65,7 +65,9 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
       contact.firstName.toLowerCase().includes(searchLower) ||
       contact.lastName.toLowerCase().includes(searchLower) ||
       contact.title?.toLowerCase().includes(searchLower) ||
-      contact.department?.toLowerCase().includes(searchLower)
+      contact.department?.toLowerCase().includes(searchLower) ||
+      contact.email.toLowerCase().includes(searchLower) ||
+      contact.phone?.toLowerCase().includes(searchLower)
     );
   });
 

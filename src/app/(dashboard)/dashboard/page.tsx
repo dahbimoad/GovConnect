@@ -27,9 +27,11 @@ export default async function DashboardPage() {
     };
 
     const currentTierConfig = tierConfig[user.tier];
-    const usagePercent = user.tier === UserTier.ENTERPRISE 
+    
+    // Calculate usage percentage with safe division
+    const usagePercent = user.tier === UserTier.ENTERPRISE || stats.tierLimit === 0
         ? 0 
-        : (stats.unlockedToday / stats.tierLimit) * 100;
+        : Math.min(100, (stats.unlockedToday / stats.tierLimit) * 100);
 
     const getUsageColor = (percent: number) => {
         if (percent >= 90) return 'bg-red-500';
