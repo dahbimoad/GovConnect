@@ -1,13 +1,12 @@
-import { LayoutDashboard, Building2, Users, Settings, UserCog } from 'lucide-react';
+import { Building2, Users, Settings, UserCog } from 'lucide-react';
 import { TabInterface } from '../types/tab.interface';
 import { UserRole } from '../types/user.type';
 
+/**
+ * Regular user navigation
+ * Note: Home icon in sidebar header goes to /dashboard
+ */
 export const DASHBOARD_NAVIGATION: TabInterface[] = [
-    {
-        title: 'Dashboard',
-        url: '/dashboard',
-        icon: LayoutDashboard,
-    },
     {
         title: 'Agencies',
         url: '/agencies',
@@ -25,14 +24,11 @@ export const DASHBOARD_NAVIGATION: TabInterface[] = [
     },
 ];
 
-// Admin users see different routes via dynamic routing
+/**
+ * Admin navigation
+ * Note: Home icon in sidebar header goes to /admin/dashboard
+ */
 export const ADMIN_DASHBOARD_NAVIGATION: TabInterface[] = [
-    {
-        title: 'Admin Dashboard',
-        url: '/admin/dashboard',
-        icon: LayoutDashboard,
-        roles: [UserRole.ADMIN],
-    },
     {
         title: 'User Management',
         url: '/admin/users',
