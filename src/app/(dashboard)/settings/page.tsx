@@ -1,78 +1,60 @@
+import { Suspense } from 'react';
 import { requireDbUser } from '@/lib/auth/user';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { getDailyUsage } from '@/features/usage/actions/usage';
 import { Settings as SettingsIcon } from 'lucide-react';
+import { SettingsTabs } from '@/features/settings/components/settings-tabs';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+
+function SettingsLoadingSkeleton() {
+    return (
+        <div className="space-y-6">
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-6 w-48" />
+                    <Skeleton className="h-4 w-64 mt-2" />
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                        <Skeleton className="h-20 w-full" />
+                        <Skeleton className="h-20 w-full" />
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    );
+}
 
 export default async function SettingsPage() {
     const user = await requireDbUser();
+    const usageResponse = await getDailyUsage();
+    
+    const usage = usageResponse.status === 'SUCCESS' && usageResponse.data ? usageResponse.data : {
+        unlockCount: 0,
+        limit: 50,
+        remaining: 50,
+        date: new Date(),
+    };
 
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-                    <SettingsIcon className="size-8" />
-                    Settings
-                </h1>
-                <p className="text-muted-foreground mt-2">
-                    Manage your account settings and preferences
-                </p>
+            {/* Page Header */}
+            <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
+                    <SettingsIcon className="h-6 w-6 text-primary" />
+                </div>
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+                    <p className="text-muted-foreground">
+                        Manage your account, subscription, and preferences
+                    </p>
+                </div>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Account Information</CardTitle>
-                    <CardDescription>Your current account details</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                    <div className="flex justify-between items-center py-2">
-                        <span className="text-sm text-muted-foreground">Name:</span>
-                        <span className="text-sm font-medium">
-                            {user.firstName} {user.lastName}
-                        </span>
-                    </div>
-                    <div className="flex justify-between items-center py-2">
-                        <span className="text-sm text-muted-foreground">Email:</span>
-                        <span className="text-sm font-medium">{user.email}</span>
-                    </div>
-                    <div className="flex justify-between items-center py-2">
-                        <span className="text-sm text-muted-foreground">Role:</span>
-                        <Badge variant={user.role === 'ADMIN' ? 'default' : 'outline'}>
-                            {user.role}
-                        </Badge>
-                    </div>
-                    <div className="flex justify-between items-center py-2">
-                        <span className="text-sm text-muted-foreground">Current Tier:</span>
-                        <Badge variant="outline">{user.tier}</Badge>
-                    </div>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Settings (Coming Soon)</CardTitle>
-                    <CardDescription>Customize your GovConnect experience</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="rounded-lg border p-4">
-                        <h3 className="font-semibold mb-2">🔔 Notifications</h3>
-                        <p className="text-sm text-muted-foreground">
-                            Manage email notifications for unlock limit resets and system updates.
-                        </p>
-                    </div>
-                    <div className="rounded-lg border p-4">
-                        <h3 className="font-semibold mb-2">⚡ Upgrade Tier</h3>
-                        <p className="text-sm text-muted-foreground">
-                            Upgrade to PRO or ENTERPRISE for higher daily unlock limits and advanced features.
-                        </p>
-                    </div>
-                    <div className="rounded-lg border p-4">
-                        <h3 className="font-semibold mb-2">🎨 Preferences</h3>
-                        <p className="text-sm text-muted-foreground">
-                            Customize display settings, default filters, and export formats.
-                        </p>
-                    </div>
-                </CardContent>
-            </Card>
+            {/* Tabbed Settings */}
+            <Suspense fallback={<SettingsLoadingSkeleton />}>
+                <SettingsTabs user={user} usage={usage} />
+            </Suspense>
         </div>
     );
 }

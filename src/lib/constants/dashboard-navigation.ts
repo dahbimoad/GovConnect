@@ -48,8 +48,9 @@ export const ADMIN_DASHBOARD_NAVIGATION: TabInterface[] = [
         roles: [UserRole.ADMIN],
     },
     {
-        title: 'Settings',
-        url: '/settings',
+        title: 'Admin Settings',
+        url: '/admin/settings',
         icon: Settings,
+        roles: [UserRole.ADMIN],
     },
 ];
