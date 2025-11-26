@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, X, Zap, Rocket, Crown } from 'lucide-react';
+import { Check, X, Zap, Rocket, Crown, Loader2 } from 'lucide-react';
 import { UserTier } from '@/lib/types/user.type';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -94,7 +94,7 @@ export function UpgradeModal({ isOpen, onClose, currentTier, onUpgrade, tierLimi
         setIsUpgrading(true);
         try {
             await onUpgrade(tier);
-            toast.success(`Successfully upgraded to ${tier} tier!`);
+            // Success message handled by parent component
             onClose();
         } catch (error) {
             toast.error(error instanceof Error ? error.message : 'Failed to upgrade');
@@ -177,17 +177,18 @@ export function UpgradeModal({ isOpen, onClose, currentTier, onUpgrade, tierLimi
                                     </ul>
 
                                     <Button
-                                        className="w-full"
-                                        variant={isCurrent ? 'outline' : tier === UserTier.PRO ? 'default' : 'outline'}
+                                        className={`w-full ${tier === UserTier.ENTERPRISE && !isCurrent ? 'bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white border-0' : ''}`}
+                                        variant={isCurrent ? 'outline' : tier === UserTier.PRO ? 'default' : tier === UserTier.ENTERPRISE ? 'default' : 'outline'}
                                         disabled={isCurrent || isDowngrade || isUpgrading}
                                         onClick={() => handleUpgrade(tier)}
                                     >
+                                        {isUpgrading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                         {isCurrent 
                                             ? 'Current Plan' 
                                             : isDowngrade 
                                             ? 'Not Available' 
                                             : isUpgrading
-                                            ? 'Upgrading...'
+                                            ? 'Processing...'
                                             : `Upgrade to ${config.name}`}
                                     </Button>
                                 </div>

@@ -2,11 +2,7 @@ import { Suspense } from 'react';
 import { requireDbUser } from '@/lib/auth/user';
 import { getDailyUsage } from '@/features/usage/actions/usage';
 import { Settings as SettingsIcon } from 'lucide-react';
-import { AccountSection } from '@/features/settings/components/account-section';
-import { SubscriptionSection } from '@/components/subscription-section';
-import { StatsSection } from '@/features/settings/components/stats-section';
-import { UsageHistorySection } from '@/features/settings/components/usage-history-section';
-import { FutureSettingsSection } from '@/features/settings/components/future-settings-section';
+import { SettingsTabs } from '@/features/settings/components/settings-tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
@@ -33,7 +29,7 @@ export default async function SettingsPage() {
     const user = await requireDbUser();
     const usageResponse = await getDailyUsage();
     
-    const usage = usageResponse.status === 'SUCCESS' ? usageResponse.data : {
+    const usage = usageResponse.status === 'SUCCESS' && usageResponse.data ? usageResponse.data : {
         unlockCount: 0,
         limit: 50,
         remaining: 50,
@@ -55,28 +51,10 @@ export default async function SettingsPage() {
                 </div>
             </div>
 
-            {/* Account Section */}
-            <AccountSection user={user} />
-
-            {/* Subscription & Plan */}
-            <SubscriptionSection
-                currentTier={user.tier}
-                unlockCount={usage.unlockCount}
-                limit={usage.limit}
-            />
-
-            {/* Statistics */}
+            {/* Tabbed Settings */}
             <Suspense fallback={<SettingsLoadingSkeleton />}>
-                <StatsSection />
+                <SettingsTabs user={user} usage={usage} />
             </Suspense>
-
-            {/* Usage History */}
-            <Suspense fallback={<SettingsLoadingSkeleton />}>
-                <UsageHistorySection />
-            </Suspense>
-
-            {/* Future Settings */}
-            <FutureSettingsSection />
         </div>
     );
 }

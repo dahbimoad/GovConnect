@@ -33,6 +33,7 @@ import {
   Building2,
   MapPin,
   X,
+  Loader2,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -82,7 +83,9 @@ export function UsageHistorySection() {
       document.body.removeChild(a);
       window.URL.revokeObjectURL(url);
 
-      toast.success('Usage history exported successfully');
+      toast.success('Export complete!', {
+        description: `Downloaded ${data?.total || 0} ${data?.total === 1 ? 'record' : 'records'} to CSV`,
+      });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to export');
     } finally {
@@ -102,7 +105,7 @@ export function UsageHistorySection() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <CardTitle className="flex items-center gap-2">
               <History className="h-5 w-5" />
@@ -110,15 +113,26 @@ export function UsageHistorySection() {
             </CardTitle>
             <CardDescription>View all contacts you&apos;ve unlocked</CardDescription>
           </div>
-          <Button
-            onClick={handleExport}
-            disabled={isExporting || !data || data.total === 0}
-            variant="outline"
-            size="sm"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Export CSV
-          </Button>
+          <div className="flex items-center gap-2">
+            {data && data.total > 0 && (
+              <Badge variant="secondary" className="text-xs">
+                {data.total} {data.total === 1 ? 'unlock' : 'unlocks'}
+              </Badge>
+            )}
+            <Button
+              onClick={handleExport}
+              disabled={isExporting || !data || data.total === 0}
+              variant="outline"
+              size="sm"
+            >
+              {isExporting ? (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4 mr-2" />
+              )}
+              {isExporting ? 'Exporting...' : 'Export CSV'}
+            </Button>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
