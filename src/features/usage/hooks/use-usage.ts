@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getDailyUsage, canUnlockContact, type DailyUsageData } from '../actions/usage';
+import { getDailyUsage, type DailyUsageData } from '../actions/usage';
 import { unlockContact } from '@/features/contacts/actions/contacts';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 

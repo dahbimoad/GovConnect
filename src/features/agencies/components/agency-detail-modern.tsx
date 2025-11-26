@@ -77,7 +77,7 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
       } else {
         toast.error(result.message || 'Failed to unlock contact');
       }
-    } catch (error) {
+    } catch {
       toast.error('An error occurred');
     }
   };
