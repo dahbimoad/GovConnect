@@ -25,7 +25,12 @@ export function useContacts(params: GetContactsParams) {
 export function useUnlockContact() {
   const queryClient = useQueryClient();
 
-  return useMutation<ActionsResponse<UnlockContactResponse>, Error, string>({
+  return useMutation<
+    ActionsResponse<UnlockContactResponse>, 
+    Error, 
+    string, 
+    { previousAgency: unknown }
+  >({
     mutationFn: async (contactId: string) => {
       return await unlockContact(contactId);
     },
@@ -38,14 +43,17 @@ export function useUnlockContact() {
       const previousAgency = queryClient.getQueryData(['agency']);
       
       // Optimistically update agency data
-      queryClient.setQueriesData({ queryKey: ['agency'] }, (old: any) => {
-        if (!old?.data?.contacts) return old;
+      queryClient.setQueriesData({ queryKey: ['agency'] }, (old: unknown) => {
+        if (!old || typeof old !== 'object' || !('data' in old)) return old;
+        
+        const oldData = old as { data?: { contacts?: Array<{ id: string; isUnlocked: boolean }> } };
+        if (!oldData.data?.contacts) return old;
         
         return {
           ...old,
           data: {
-            ...old.data,
-            contacts: old.data.contacts.map((contact: any) =>
+            ...oldData.data,
+            contacts: oldData.data.contacts.map((contact) =>
               contact.id === contactId
                 ? { ...contact, isUnlocked: true }
                 : contact
@@ -74,7 +82,7 @@ export function useUnlockContact() {
         });
       }
     },
-    onError: (error, contactId, context: any) => {
+    onError: (error, _contactId, context) => {
       // Rollback optimistic update on error
       if (context?.previousAgency) {
         queryClient.setQueryData(['agency'], context.previousAgency);

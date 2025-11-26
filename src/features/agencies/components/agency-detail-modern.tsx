@@ -3,7 +3,6 @@
 import { useAgencyById } from '../hooks/use-agencies';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
@@ -21,7 +20,6 @@ import {
   Unlock,
 } from 'lucide-react';
 import { useCanUnlock, useUnlockContact } from '@/features/usage/hooks/use-usage';
-import { toast } from 'sonner';
 
 interface AgencyDetailModernProps {
   agencyId: string;
@@ -90,14 +88,10 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
   const handleUnlock = async (contactId: string) => {
     setUnlockingContactId(contactId);
     try {
-      const result = await unlockMutation.mutateAsync(contactId);
-      if (result.status === 'SUCCESS') {
-        toast.success('Contact unlocked successfully!');
-      } else {
-        toast.error(result.message || 'Failed to unlock contact');
-      }
+      await unlockMutation.mutateAsync(contactId);
+      // Success/error handling is done in the hook
     } catch {
-      toast.error('An error occurred');
+      // Error already handled in hook, just reset loading state
     } finally {
       setUnlockingContactId(null);
     }
@@ -324,32 +318,6 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
             )}
           </>
         )}
-      </div>
-    </div>
-  );
-}
-
-function LoadingSkeleton() {
-  return (
-    <div className="space-y-8">
-      <div className="rounded-xl border p-8 space-y-6">
-        <div className="space-y-3">
-          <Skeleton className="h-10 w-[400px]" />
-          <Skeleton className="h-5 w-[300px]" />
-        </div>
-        <div className="grid grid-cols-3 gap-4">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full" />
-          ))}
-        </div>
-      </div>
-      <div className="space-y-4">
-        <Skeleton className="h-8 w-[200px]" />
-        <div className="grid grid-cols-2 gap-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-48 w-full" />
-          ))}
-        </div>
       </div>
     </div>
   );

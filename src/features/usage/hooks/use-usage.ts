@@ -56,7 +56,12 @@ export function useCanUnlock() {
 export function useUnlockContact() {
   const queryClient = useQueryClient();
   
-  return useMutation({
+  return useMutation<
+    unknown,
+    Error,
+    string,
+    { previousUsage: unknown }
+  >({
     mutationFn: (contactId: string) => unlockContact(contactId),
     // Optimistic update for instant UI feedback
     onMutate: async () => {
@@ -67,15 +72,18 @@ export function useUnlockContact() {
       const previousUsage = queryClient.getQueryData(['daily-usage']);
       
       // Optimistically update usage
-      queryClient.setQueryData(['daily-usage'], (old: any) => {
-        if (!old?.data) return old;
+      queryClient.setQueryData(['daily-usage'], (old: unknown) => {
+        if (!old || typeof old !== 'object' || !('data' in old)) return old;
+        
+        const oldData = old as { data?: { unlockCount: number; remaining: number } };
+        if (!oldData.data) return old;
         
         return {
           ...old,
           data: {
-            ...old.data,
-            unlockCount: old.data.unlockCount + 1,
-            remaining: Math.max(0, old.data.remaining - 1),
+            ...oldData.data,
+            unlockCount: oldData.data.unlockCount + 1,
+            remaining: Math.max(0, oldData.data.remaining - 1),
           },
         };
       });
@@ -91,7 +99,7 @@ export function useUnlockContact() {
       queryClient.invalidateQueries({ queryKey: ['unlocked-contacts'] });
       queryClient.invalidateQueries({ queryKey: ['unlocked-contacts-stats'] });
     },
-    onError: (err, contactId, context: any) => {
+    onError: (_err, _contactId, context) => {
       // Rollback on error
       if (context?.previousUsage) {
         queryClient.setQueryData(['daily-usage'], context.previousUsage);
