@@ -19,13 +19,13 @@ export function useAgencies(params: GetAgenciesParams) {
 }
 
 /**
- * Hook to fetch a single agency by ID
+ * Hook to fetch a single agency by ID with paginated contacts
  */
-export function useAgencyById(agencyId: string) {
+export function useAgencyById(params: { agencyId: string; page?: number; pageSize?: number; search?: string }) {
   return useQuery({
-    queryKey: ['agency', agencyId],
-    queryFn: () => getAgencyById(agencyId),
+    queryKey: ['agency', params.agencyId, params.page, params.pageSize, params.search],
+    queryFn: () => getAgencyById(params),
     staleTime: 300000, // 5 minutes
-    enabled: !!agencyId,
+    enabled: !!params.agencyId,
   });
 }

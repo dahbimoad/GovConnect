@@ -6,6 +6,7 @@ import { Building2, Users, Unlock, Clock, ArrowRight } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { UserRole, UserTier } from '@/lib/types/user.type';
 import { getDashboardStats } from '@/features/dashboard/actions/dashboard';
+import { TIER_LIMITS } from '@/lib/config/env';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 
@@ -19,17 +20,34 @@ export default async function DashboardPage() {
 
     const stats = await getDashboardStats();
 
-    // Calculate tier config
+    // Calculate tier config from environment variables
     const tierConfig = {
-        [UserTier.FREE]: { icon: '⚡', color: 'text-blue-500', limit: '50/day' },
-        [UserTier.PRO]: { icon: '🚀', color: 'text-purple-500', limit: '500/day' },
-        [UserTier.ENTERPRISE]: { icon: '👑', color: 'text-amber-500', limit: 'Unlimited' },
+        [UserTier.FREE]: { 
+            icon: '⚡', 
+            color: 'text-blue-500', 
+            limit: `${TIER_LIMITS.FREE}/day`,
+            value: TIER_LIMITS.FREE
+        },
+        [UserTier.PRO]: { 
+            icon: '🚀', 
+            color: 'text-purple-500', 
+            limit: `${TIER_LIMITS.PRO}/day`,
+            value: TIER_LIMITS.PRO
+        },
+        [UserTier.ENTERPRISE]: { 
+            icon: '👑', 
+            color: 'text-amber-500', 
+            limit: `${TIER_LIMITS.ENTERPRISE}/day`,
+            value: TIER_LIMITS.ENTERPRISE
+        },
     };
 
     const currentTierConfig = tierConfig[user.tier];
-    const usagePercent = user.tier === UserTier.ENTERPRISE 
+    
+    // Calculate usage percentage with safe division
+    const usagePercent = user.tier === UserTier.ENTERPRISE || stats.tierLimit === 0
         ? 0 
-        : (stats.unlockedToday / stats.tierLimit) * 100;
+        : Math.min(100, (stats.unlockedToday / stats.tierLimit) * 100);
 
     const getUsageColor = (percent: number) => {
         if (percent >= 90) return 'bg-red-500';

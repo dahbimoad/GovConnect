@@ -19,18 +19,24 @@ type UpgradeModalProps = {
     onClose: () => void;
     currentTier: UserTier;
     onUpgrade: (tier: UserTier) => Promise<void>;
+    tierLimits?: {
+        FREE: number;
+        PRO: number;
+        ENTERPRISE: number;
+    };
 };
 
-const tierFeatures = {
+// Get tier features from props (avoids hydration issues)
+const getTierFeatures = (limits: { FREE: number; PRO: number; ENTERPRISE: number }) => ({
     [UserTier.FREE]: {
         name: 'Free',
         icon: Zap,
         color: 'text-blue-500',
         price: '$0',
         period: 'forever',
-        unlocks: '50 unlocks/day',
+        unlocks: `${limits.FREE} unlocks/day`,
         features: [
-            { text: '50 contact unlocks per day', included: true },
+            { text: `${limits.FREE} contact unlocks per day`, included: true },
             { text: 'Access to all agencies', included: true },
             { text: 'Basic search filters', included: true },
             { text: 'Email & phone reveal', included: true },
@@ -45,9 +51,9 @@ const tierFeatures = {
         color: 'text-purple-500',
         price: '$29',
         period: 'per month',
-        unlocks: '500 unlocks/day',
+        unlocks: `${limits.PRO} unlocks/day`,
         features: [
-            { text: '500 contact unlocks per day', included: true },
+            { text: `${limits.PRO} contact unlocks per day`, included: true },
             { text: 'Access to all agencies', included: true },
             { text: 'Basic search filters', included: true },
             { text: 'Email & phone reveal', included: true },
@@ -73,10 +79,14 @@ const tierFeatures = {
             { text: 'Priority support', included: true },
         ],
     },
-};
+});
 
-export function UpgradeModal({ isOpen, onClose, currentTier, onUpgrade }: UpgradeModalProps) {
+export function UpgradeModal({ isOpen, onClose, currentTier, onUpgrade, tierLimits }: UpgradeModalProps) {
     const [isUpgrading, setIsUpgrading] = useState(false);
+    
+    // Default limits if not provided
+    const limits = tierLimits || { FREE: 50, PRO: 500, ENTERPRISE: 999999 };
+    const tierFeatures = getTierFeatures(limits);
 
     const handleUpgrade = async (tier: UserTier) => {
         if (tier === currentTier) return;

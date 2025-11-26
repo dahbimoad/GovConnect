@@ -15,25 +15,63 @@ export function useContacts(params: GetContactsParams) {
       const response = await getContacts(params);
       return response;
     },
-    staleTime: 300000, // 5 minutes
+    staleTime: 300000, // 5 minutes - contacts don't change frequently
   });
 }
 
 /**
- * Hook to unlock a contact
+ * Hook to unlock a contact with optimistic updates
  */
 export function useUnlockContact() {
   const queryClient = useQueryClient();
 
-  return useMutation<ActionsResponse<UnlockContactResponse>, Error, string>({
+  return useMutation<
+    ActionsResponse<UnlockContactResponse>, 
+    Error, 
+    string, 
+    { previousAgency: unknown }
+  >({
     mutationFn: async (contactId: string) => {
       return await unlockContact(contactId);
     },
+    // Optimistic update - update UI immediately before server responds
+    onMutate: async (contactId: string) => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['agency'] });
+      
+      // Snapshot previous value
+      const previousAgency = queryClient.getQueryData(['agency']);
+      
+      // Optimistically update agency data
+      queryClient.setQueriesData({ queryKey: ['agency'] }, (old: unknown) => {
+        if (!old || typeof old !== 'object' || !('data' in old)) return old;
+        
+        const oldData = old as { data?: { contacts?: Array<{ id: string; isUnlocked: boolean }> } };
+        if (!oldData.data?.contacts) return old;
+        
+        return {
+          ...old,
+          data: {
+            ...oldData.data,
+            contacts: oldData.data.contacts.map((contact) =>
+              contact.id === contactId
+                ? { ...contact, isUnlocked: true }
+                : contact
+            ),
+          },
+        };
+      });
+      
+      return { previousAgency };
+    },
     onSuccess: (response) => {
       if (response.status === 'SUCCESS') {
-        // Invalidate contacts and usage queries
+        // Invalidate all queries that show unlock status or usage
         queryClient.invalidateQueries({ queryKey: ['contacts'] });
+        queryClient.invalidateQueries({ queryKey: ['agency'] });
         queryClient.invalidateQueries({ queryKey: ['daily-usage'] });
+        queryClient.invalidateQueries({ queryKey: ['unlocked-contacts'] });
+        queryClient.invalidateQueries({ queryKey: ['unlocked-contacts-stats'] });
         
         toast.success('Contact unlocked!', {
           description: `You have ${response.data?.remaining} unlocks remaining today.`,
@@ -44,7 +82,12 @@ export function useUnlockContact() {
         });
       }
     },
-    onError: (error) => {
+    onError: (error, _contactId, context) => {
+      // Rollback optimistic update on error
+      if (context?.previousAgency) {
+        queryClient.setQueryData(['agency'], context.previousAgency);
+      }
+      
       toast.error('Error unlocking contact', {
         description: error.message,
       });

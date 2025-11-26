@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils';
 import { useDbUser } from '@/hooks/use-db-user';
 import { upgradeUserTier } from '@/features/usage/actions/usage';
 import { UserTier } from '@/lib/types/user.type';
+import { TIER_LIMITS } from '@/lib/config/env';
 import { useQueryClient } from '@tanstack/react-query';
 
 export function ContactsTable() {
@@ -305,6 +306,7 @@ export function ContactsTable() {
           onClose={() => setShowUpgradeModal(false)}
           currentTier={user.tier}
           onUpgrade={handleUpgrade}
+          tierLimits={TIER_LIMITS}
         />
       )}
     </div>
