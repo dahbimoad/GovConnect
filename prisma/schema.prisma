@@ -69,7 +69,58 @@ model ContactUnlock {
   unlockedAt DateTime @default(now())
   
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contact    Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
   
   @@unique([userId, contactId])
+  @@index([userId])
+  @@index([contactId])
   @@map("contact_unlocks")
+}
+
+model Agency {
+  id                String   @id @default(cuid())
+  name              String
+  state             String
+  stateCode         String?  @map("state_code")
+  type              String   // City, County, etc.
+  population        Int?
+  county            String?
+  website           String?
+  
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+  
+  contacts          Contact[]
+  
+  @@index([state])
+  @@index([type])
+  @@index([county])
+  @@map("agencies")
+}
+
+model Contact {
+  id              String   @id @default(cuid())
+  agencyId        String   @map("agency_id")
+  firstName       String   @map("first_name")
+  lastName        String   @map("last_name")
+  email           String
+  phone           String?
+  title           String?
+  department      String?
+  
+  // Additional contact fields
+  emailType       String?  @map("email_type")  // direct, generic, etc.
+  contactFormUrl  String?  @map("contact_form_url")
+  firmId          String?  @map("firm_id")
+  
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  
+  agency          Agency         @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  unlocks         ContactUnlock[]
+  
+  @@index([agencyId])
+  @@index([email])
+  @@index([lastName])
+  @@map("contacts")
 }

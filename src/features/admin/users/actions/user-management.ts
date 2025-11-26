@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { requireDbUser } from '@/lib/auth/user';
 import { UserRole, UserStatus } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
+import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 import type {
     GetUsersParams,
     GetUsersResponse,
@@ -20,25 +21,6 @@ import type {
 const clerkClient = createClerkClient({
     secretKey: process.env.CLERK_SECRET_KEY,
 });
-
-// Helper functions to match expected response format
-function createErrorResponse<T>(error: string): ActionsResponse<T> {
-    return {
-        status: 'ERROR',
-        statusCode: 400,
-        message: error,
-        data: null,
-    };
-}
-
-function createSuccessResponse<T>(data: T): ActionsResponse<T> {
-    return {
-        status: 'SUCCESS',
-        statusCode: 200,
-        message: 'Success',
-        data,
-    };
-}
 
 /**
  * Get all users with pagination, search, and filters
@@ -431,10 +413,8 @@ export async function deleteUser(userId: string): Promise<ActionsResponse<void>>
             try {
                 const invitationId = user.clerkId.replace('pending_', '');
                 await clerkClient.invitations.revokeInvitation(invitationId);
-            } catch (error: unknown) {
-                const err = error as { message?: string };
-                // Invitation might already be expired or revoked, continue
-                console.log('Could not revoke invitation:', err.message);
+            } catch {
+                // Invitation might already be expired or revoked, continue silently
             }
         }
 
