@@ -13,6 +13,7 @@ import {
   ArrowUpDown,
   ExternalLink,
   X,
+  Sparkles,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUnlockedContacts } from '../hooks/use-unlocked-contacts';
 import { formatDistanceToNow } from 'date-fns';
+import { AIEmailGenerator } from './ai-email-generator';
 
 export function UnlockedContactsGrid() {
   const router = useRouter();
@@ -253,12 +255,39 @@ export function UnlockedContactsGrid() {
                     </div>
                     <ExternalLink className="h-3 w-3 text-muted-foreground opacity-0 group-hover/agency:opacity-100 transition-opacity flex-shrink-0 mt-1" />
                   </button>
-
                   {/* Unlock Timestamp */}
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Clock className="h-3 w-3" />
                     <span>Unlocked {formatDistanceToNow(contact.unlockedAt, { addSuffix: true })}</span>
                   </div>
+                </div>
+
+                {/* AI Email Generator */}
+                <div className="pt-3 border-t">
+                  <AIEmailGenerator 
+                    contact={{
+                      firstName: contact.firstName,
+                      lastName: contact.lastName,
+                      title: contact.title,
+                      department: contact.department,
+                      email: contact.email,
+                      agency: {
+                        name: contact.agency.name,
+                        state: contact.agency.state,
+                        type: contact.agency.type,
+                      }
+                    }}
+                    trigger={
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full group/ai hover:bg-primary/5 hover:text-primary hover:border-primary/50 transition-all"
+                      >
+                        <Sparkles className="h-4 w-4 mr-2 group-hover/ai:animate-pulse" />
+                        Generate AI Email
+                      </Button>
+                    }
+                  />
                 </div>
               </CardContent>
             </Card>
