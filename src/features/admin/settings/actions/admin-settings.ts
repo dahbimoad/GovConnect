@@ -7,6 +7,7 @@ import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 import { format } from 'date-fns';
 import { parse } from 'csv-parse/sync';
+import { contactImportSchema, agencyImportSchema, validateRow, type ContactImportRow, type AgencyImportRow } from '../lib/csv-validation';
 
 /**
  * Get system statistics for admin dashboard
@@ -85,29 +86,25 @@ export async function exportAgencies(filters?: {
       },
     });
 
-    // Build CSV
+    // Build CSV - Format matches import template
     const headers = [
-      'ID',
-      'Name',
-      'State',
-      'State Code',
-      'Type',
-      'County',
-      'Population',
-      'Total Contacts',
-      'Created At',
+      'name',
+      'state',
+      'stateCode',
+      'type',
+      'county',
+      'population',
+      'website',
     ];
 
     const rows = agencies.map((agency) => [
-      agency.id,
       agency.name,
       agency.state,
       agency.stateCode || '',
       agency.type,
       agency.county || '',
       agency.population?.toString() || '',
-      agency._count.contacts.toString(),
-      format(agency.createdAt, 'yyyy-MM-dd HH:mm:ss'),
+      agency.website || '',
     ]);
 
     const csv = [
@@ -163,24 +160,20 @@ export async function exportContacts(filters?: {
       },
     });
 
-    // Build CSV
+    // Build CSV - Format matches import template
     const headers = [
-      'ID',
-      'First Name',
-      'Last Name',
-      'Email',
-      'Phone',
-      'Title',
-      'Department',
-      'Email Type',
-      'Agency Name',
-      'Agency State',
-      'Agency Type',
-      'Created At',
+      'firstName',
+      'lastName',
+      'email',
+      'phone',
+      'title',
+      'department',
+      'emailType',
+      'contactFormUrl',
+      'agencyId',
     ];
 
     const rows = contacts.map((contact) => [
-      contact.id,
       contact.firstName,
       contact.lastName,
       contact.email,
@@ -188,10 +181,8 @@ export async function exportContacts(filters?: {
       contact.title || '',
       contact.department || '',
       contact.emailType || '',
-      contact.agency.name,
-      contact.agency.state,
-      contact.agency.type,
-      format(contact.createdAt, 'yyyy-MM-dd HH:mm:ss'),
+      contact.contactFormUrl || '',
+      contact.agencyId,
     ]);
 
     const csv = [
@@ -289,16 +280,22 @@ export async function exportUsers(filters?: {
 }
 
 /**
- * Import contacts from CSV with optimized batch queries
+ * Import contacts from CSV with validation and transactions
  * Expected format: firstName,lastName,email,phone,title,department,emailType,agencyId
  */
-export async function importContacts(csvData: string): Promise<
+export async function importContacts(
+  csvData: string,
+  fileName?: string,
+  fileSize?: number
+): Promise<
   ActionsResponse<{
     imported: number;
     skipped: number;
     errors: string[];
   }>
 > {
+  const startTime = Date.now();
+  
   try {
     const admin = await requireDbUser();
 
@@ -306,7 +303,7 @@ export async function importContacts(csvData: string): Promise<
       return createErrorResponse('Unauthorized: Admin access required');
     }
 
-    // Parse CSV using proper parser (handles commas in quotes, etc.)
+    // Parse CSV
     let records: Record<string, string>[];
     try {
       records = parse(csvData, {
@@ -328,16 +325,14 @@ export async function importContacts(csvData: string): Promise<
     const firstRecord = records[0];
     const missingHeaders = requiredHeaders.filter((h) => !(h in firstRecord));
     if (missingHeaders.length > 0) {
-      return createErrorResponse(
-        `Missing required columns: ${missingHeaders.join(', ')}`
-      );
+      return createErrorResponse(`Missing required columns: ${missingHeaders.join(', ')}`);
     }
 
     let imported = 0;
     let skipped = 0;
     const errors: string[] = [];
 
-    // ✅ OPTIMIZATION: Batch fetch all agencies upfront
+    // ✅ Batch fetch all agencies upfront
     const agencyIds = [...new Set(records.map((r) => r.agencyId).filter(Boolean))];
     const agencies = await prisma.agency.findMany({
       where: { id: { in: agencyIds } },
@@ -345,7 +340,7 @@ export async function importContacts(csvData: string): Promise<
     });
     const agencyMap = new Map(agencies.map((a) => [a.id, true]));
 
-    // ✅ OPTIMIZATION: Batch fetch existing contacts
+    // ✅ Batch fetch existing contacts
     const contactEmails = records.map((r) => r.email).filter(Boolean);
     const existingContacts = await prisma.contact.findMany({
       where: { email: { in: contactEmails } },
@@ -355,80 +350,146 @@ export async function importContacts(csvData: string): Promise<
       existingContacts.map((c) => [`${c.email}:${c.agencyId}`, true])
     );
 
-    // Process each row
+    // ✅ Validate all rows first (fail fast)
+    const validatedRows: { rowNumber: number; data: ContactImportRow }[] = [];
+    
     for (let i = 0; i < records.length; i++) {
       const row = records[i];
-      const rowNumber = i + 2; // +2 because: array is 0-indexed and CSV has header row
+      const rowNumber = i + 2;
 
-      try {
-        // Validate required fields
-        if (!row.firstName || !row.lastName || !row.email || !row.agencyId) {
-          skipped++;
-          errors.push(`Row ${rowNumber}: Missing required fields`);
-          continue;
-        }
-
-        // Check if agency exists (from pre-fetched map)
-        if (!agencyMap.has(row.agencyId)) {
-          skipped++;
-          errors.push(`Row ${rowNumber}: Agency ID ${row.agencyId} not found`);
-          continue;
-        }
-
-        // Check if contact already exists (from pre-fetched map)
-        const contactKey = `${row.email}:${row.agencyId}`;
-        if (existingContactsMap.has(contactKey)) {
-          skipped++;
-          errors.push(`Row ${rowNumber}: Contact with email ${row.email} already exists`);
-          continue;
-        }
-
-        // Create contact
-        await prisma.contact.create({
-          data: {
-            firstName: row.firstName,
-            lastName: row.lastName,
-            email: row.email,
-            phone: row.phone || null,
-            title: row.title || null,
-            department: row.department || null,
-            emailType: row.emailType || null,
-            agencyId: row.agencyId,
-          },
-        });
-
-        // Mark as existing for subsequent rows in same import
-        existingContactsMap.set(contactKey, true);
-
-        imported++;
-      } catch (error) {
+      // ✅ Zod validation
+      const validation = validateRow(contactImportSchema, row, rowNumber);
+      
+      if (!validation.success) {
         skipped++;
-        errors.push(`Row ${rowNumber}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        errors.push(...validation.errors);
+        continue;
+      }
+
+      // Check if agency exists
+      if (!agencyMap.has(validation.data.agencyId)) {
+        skipped++;
+        errors.push(`Row ${rowNumber}: Agency ID ${validation.data.agencyId} not found`);
+        continue;
+      }
+
+      // Check if contact already exists
+      const contactKey = `${validation.data.email}:${validation.data.agencyId}`;
+      if (existingContactsMap.has(contactKey)) {
+        skipped++;
+        errors.push(`Row ${rowNumber}: Contact already exists`);
+        continue;
+      }
+
+      validatedRows.push({ rowNumber, data: validation.data });
+      existingContactsMap.set(contactKey, true); // Prevent duplicates within same import
+    }
+
+    // ✅ Import in transaction (all or nothing per batch)
+    if (validatedRows.length > 0) {
+      try {
+        await prisma.$transaction(
+          validatedRows.map(({ data }) =>
+            prisma.contact.create({
+              data: {
+                firstName: data.firstName,
+                lastName: data.lastName,
+                email: data.email,
+                phone: data.phone || null,
+                title: data.title || null,
+                department: data.department || null,
+                emailType: data.emailType || null,
+                contactFormUrl: data.contactFormUrl || null,
+                agencyId: data.agencyId,
+              },
+            })
+          )
+        );
+        imported = validatedRows.length;
+      } catch (error) {
+        const duration = Date.now() - startTime;
+        await saveImportHistory({
+          userId: admin.id,
+          importType: 'CONTACTS',
+          status: 'FAILED',
+          fileName,
+          fileSize,
+          totalRows: records.length,
+          imported: 0,
+          skipped: records.length,
+          errors: [(error instanceof Error ? error.message : 'Transaction failed')],
+          duration,
+        });
+        return createErrorResponse('Transaction failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
       }
     }
+
+    // Calculate final status and duration
+    const duration = Date.now() - startTime;
+    const status = imported === records.length ? 'SUCCESS' : imported > 0 ? 'PARTIAL' : 'FAILED';
+
+    // Save to import history
+    await saveImportHistory({
+      userId: admin.id,
+      importType: 'CONTACTS',
+      status,
+      fileName,
+      fileSize,
+      totalRows: records.length,
+      imported,
+      skipped,
+      errors: errors.slice(0, 50), // Store up to 50 errors
+      duration,
+    });
 
     return createSuccessResponse({
       imported,
       skipped,
-      errors: errors.slice(0, 10), // Limit to first 10 errors
+      errors: errors.slice(0, 20), // Show first 20 errors to user
     });
   } catch (error) {
     console.error('Error importing contacts:', error);
+    
+    // Try to save error to history
+    try {
+      const admin = await requireDbUser();
+      await saveImportHistory({
+        userId: admin.id,
+        importType: 'CONTACTS',
+        status: 'FAILED',
+        fileName,
+        fileSize,
+        totalRows: 0,
+        imported: 0,
+        skipped: 0,
+        errors: [(error instanceof Error ? error.message : 'Unknown error')],
+        duration: Date.now() - startTime,
+      });
+    } catch (historyError) {
+      console.error('Failed to save import history:', historyError);
+    }
+    
     return createErrorResponse('Failed to import contacts');
   }
 }
 
 /**
- * Import agencies from CSV with optimized batch queries
+ * Import agencies from CSV with validation and transactions
  * Expected format: name,state,stateCode,type,county,population
  */
-export async function importAgencies(csvData: string): Promise<
+export async function importAgencies(
+  csvData: string,
+  fileName?: string,
+  fileSize?: number
+): Promise<
   ActionsResponse<{
     imported: number;
     skipped: number;
     errors: string[];
   }>
 > {
+  const startTime = Date.now();
+  
   try {
     const admin = await requireDbUser();
 
@@ -436,7 +497,7 @@ export async function importAgencies(csvData: string): Promise<
       return createErrorResponse('Unauthorized: Admin access required');
     }
 
-    // Parse CSV using proper parser (handles commas in quotes, etc.)
+    // Parse CSV
     let records: Record<string, string>[];
     try {
       records = parse(csvData, {
@@ -458,80 +519,172 @@ export async function importAgencies(csvData: string): Promise<
     const firstRecord = records[0];
     const missingHeaders = requiredHeaders.filter((h) => !(h in firstRecord));
     if (missingHeaders.length > 0) {
-      return createErrorResponse(
-        `Missing required columns: ${missingHeaders.join(', ')}`
-      );
+      return createErrorResponse(`Missing required columns: ${missingHeaders.join(', ')}`);
     }
 
     let imported = 0;
     let skipped = 0;
     const errors: string[] = [];
 
-    // ✅ OPTIMIZATION: Batch fetch existing agencies upfront
+    // ✅ Batch fetch existing agencies
     const agencyKeys = records
       .filter((r) => r.name && r.state)
       .map((r) => ({ name: r.name, state: r.state }));
     
     const existingAgencies = await prisma.agency.findMany({
-      where: {
-        OR: agencyKeys,
-      },
+      where: { OR: agencyKeys },
       select: { name: true, state: true },
     });
     const existingAgenciesMap = new Map(
       existingAgencies.map((a) => [`${a.name}:${a.state}`, true])
     );
 
-    // Process each row
+    // ✅ Validate all rows first
+    const validatedRows: { rowNumber: number; data: AgencyImportRow }[] = [];
+    
     for (let i = 0; i < records.length; i++) {
       const row = records[i];
-      const rowNumber = i + 2; // +2 because: array is 0-indexed and CSV has header row
+      const rowNumber = i + 2;
 
-      try {
-        // Validate required fields
-        if (!row.name || !row.state || !row.type) {
-          skipped++;
-          errors.push(`Row ${rowNumber}: Missing required fields`);
-          continue;
-        }
-
-        // Check if agency already exists (from pre-fetched map)
-        const agencyKey = `${row.name}:${row.state}`;
-        if (existingAgenciesMap.has(agencyKey)) {
-          skipped++;
-          errors.push(`Row ${rowNumber}: Agency ${row.name} in ${row.state} already exists`);
-          continue;
-        }
-
-        // Create agency
-        await prisma.agency.create({
-          data: {
-            name: row.name,
-            state: row.state,
-            stateCode: row.stateCode || null,
-            type: row.type,
-            county: row.county || null,
-            population: row.population ? parseInt(row.population) : null,
-          },
-        });
-
-        // Mark as existing for subsequent rows in same import
-        existingAgenciesMap.set(agencyKey, true);
-
-        imported++;
-      } catch (error) {
+      // ✅ Zod validation
+      const validation = validateRow(agencyImportSchema, row, rowNumber);
+      
+      if (!validation.success) {
         skipped++;
-        errors.push(`Row ${rowNumber}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        errors.push(...validation.errors);
+        continue;
+      }
+
+      // Check if agency already exists
+      const agencyKey = `${validation.data.name}:${validation.data.state}`;
+      if (existingAgenciesMap.has(agencyKey)) {
+        skipped++;
+        errors.push(`Row ${rowNumber}: Agency already exists`);
+        continue;
+      }
+
+      validatedRows.push({ rowNumber, data: validation.data });
+      existingAgenciesMap.set(agencyKey, true); // Prevent duplicates within same import
+    }
+
+    // ✅ Import in transaction
+    if (validatedRows.length > 0) {
+      try {
+        await prisma.$transaction(
+          validatedRows.map(({ data }) =>
+            prisma.agency.create({
+              data: {
+                name: data.name,
+                state: data.state,
+                stateCode: data.stateCode || null,
+                type: data.type,
+                county: data.county || null,
+                population: data.population ? parseInt(data.population) : null,
+                website: data.website || null,
+              },
+            })
+          )
+        );
+        imported = validatedRows.length;
+      } catch (error) {
+        const duration = Date.now() - startTime;
+        await saveImportHistory({
+          userId: admin.id,
+          importType: 'AGENCIES',
+          status: 'FAILED',
+          fileName,
+          fileSize,
+          totalRows: records.length,
+          imported: 0,
+          skipped: records.length,
+          errors: [(error instanceof Error ? error.message : 'Transaction failed')],
+          duration,
+        });
+        return createErrorResponse('Transaction failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
       }
     }
+
+    // Calculate final status and duration
+    const duration = Date.now() - startTime;
+    const status = imported === records.length ? 'SUCCESS' : imported > 0 ? 'PARTIAL' : 'FAILED';
+
+    // Save to import history
+    await saveImportHistory({
+      userId: admin.id,
+      importType: 'AGENCIES',
+      status,
+      fileName,
+      fileSize,
+      totalRows: records.length,
+      imported,
+      skipped,
+      errors: errors.slice(0, 50),
+      duration,
+    });
 
     return createSuccessResponse({
       imported,
       skipped,
-      errors: errors.slice(0, 10), // Limit to first 10 errors
+      errors: errors.slice(0, 20), // Show first 20 errors to user
     });
   } catch (error) {
     console.error('Error importing agencies:', error);
+    
+    // Try to save error to history
+    try {
+      const admin = await requireDbUser();
+      await saveImportHistory({
+        userId: admin.id,
+        importType: 'AGENCIES',
+        status: 'FAILED',
+        fileName,
+        fileSize,
+        totalRows: 0,
+        imported: 0,
+        skipped: 0,
+        errors: [(error instanceof Error ? error.message : 'Unknown error')],
+        duration: Date.now() - startTime,
+      });
+    } catch (historyError) {
+      console.error('Failed to save import history:', historyError);
+    }
+    
     return createErrorResponse('Failed to import agencies');
+  }
+}
+
+/**
+ * Helper function to save import history
+ */
+async function saveImportHistory(data: {
+  userId: string;
+  importType: 'CONTACTS' | 'AGENCIES';
+  status: 'SUCCESS' | 'PARTIAL' | 'FAILED';
+  fileName?: string;
+  fileSize?: number;
+  totalRows: number;
+  imported: number;
+  skipped: number;
+  errors: string[];
+  duration: number;
+}) {
+  try {
+    await prisma.importHistory.create({
+      data: {
+        userId: data.userId,
+        importType: data.importType,
+        status: data.status,
+        fileName: data.fileName || null,
+        fileSize: data.fileSize || null,
+        totalRows: data.totalRows,
+        imported: data.imported,
+        skipped: data.skipped,
+        errors: data.errors,
+        duration: data.duration,
+      },
+    });
+  } catch (error) {
+    console.error('Failed to save import history:', error);
+    // Don't throw - we don't want to fail the import because history failed
   }
 }

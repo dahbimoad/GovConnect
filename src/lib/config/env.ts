@@ -33,6 +33,12 @@ export const TIER_LIMITS = {
   ENTERPRISE: parseInt(process.env.TIER_LIMIT_ENTERPRISE || '999999', 10),
 } as const;
 
+// Import/Upload Config
+export const IMPORT_CONFIG = {
+  MAX_FILE_SIZE: parseInt(process.env.MAX_IMPORT_FILE_SIZE || '5242880', 10), // 5MB in bytes
+  ALLOWED_FILE_TYPES: ['.csv'] as const,
+} as const;
+
 // React Query Config
 // React Query Config
 export const CACHE_CONFIG = {

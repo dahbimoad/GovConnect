@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +23,7 @@ import {
   Building2,
   Users,
   UserCog,
+  FileDown,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
@@ -34,6 +35,11 @@ import {
   importAgencies,
   importContacts,
 } from '../actions/admin-settings';
+import { getAgencyStates, getAgencyTypes } from '../actions/get-filter-options';
+import { IMPORT_CONFIG } from '@/lib/config/env';
+
+// File size limit from environment config
+const MAX_FILE_SIZE = IMPORT_CONFIG.MAX_FILE_SIZE || 5 * 1024 * 1024;
 
 export function DataManagementSection() {
   const [isExporting, setIsExporting] = useState<string | null>(null);
@@ -54,8 +60,37 @@ export function DataManagementSection() {
     status?: UserStatus 
   }>({});
 
+  // Dynamic filter options
+  const [availableStates, setAvailableStates] = useState<string[]>([]);
+  const [availableTypes, setAvailableTypes] = useState<string[]>([]);
+  const [isLoadingFilters, setIsLoadingFilters] = useState(true);
+
   const contactsInputRef = useRef<HTMLInputElement>(null);
   const agenciesInputRef = useRef<HTMLInputElement>(null);
+
+  // Fetch filter options on mount
+  useEffect(() => {
+    async function loadFilters() {
+      try {
+        const [statesRes, typesRes] = await Promise.all([
+          getAgencyStates(),
+          getAgencyTypes(),
+        ]);
+
+        if (statesRes.status === 'SUCCESS' && statesRes.data) {
+          setAvailableStates(statesRes.data);
+        }
+        if (typesRes.status === 'SUCCESS' && typesRes.data) {
+          setAvailableTypes(typesRes.data);
+        }
+      } catch (error) {
+        console.error('Failed to load filters:', error);
+      } finally {
+        setIsLoadingFilters(false);
+      }
+    }
+    loadFilters();
+  }, []);
 
   const handleExport = async (type: 'agencies' | 'contacts' | 'users') => {
     setIsExporting(type);
@@ -122,8 +157,18 @@ export function DataManagementSection() {
     const file = event.target.files?.[0];
     if (!file) return;
 
+    // ✅ Validate file type
     if (!file.name.endsWith('.csv')) {
       toast.error('Please select a valid CSV file');
+      return;
+    }
+
+    // ✅ Validate file size
+    if (file.size > MAX_FILE_SIZE) {
+      const maxSizeMB = (MAX_FILE_SIZE / (1024 * 1024)).toFixed(0);
+      toast.error('File too large', {
+        description: `Maximum file size is ${maxSizeMB}MB. Your file is ${(file.size / (1024 * 1024)).toFixed(2)}MB`,
+      });
       return;
     }
 
@@ -135,9 +180,9 @@ export function DataManagementSection() {
 
       let response;
       if (type === 'contacts') {
-        response = await importContacts(csvData);
+        response = await importContacts(csvData, file.name, file.size);
       } else {
-        response = await importAgencies(csvData);
+        response = await importAgencies(csvData, file.name, file.size);
       }
 
       if (response.status === 'ERROR') {
@@ -201,16 +246,16 @@ export function DataManagementSection() {
                   onValueChange={(value) => 
                     setAgencyFilters(prev => ({ ...prev, state: value === 'all' ? undefined : value }))
                   }
+                  disabled={isLoadingFilters}
                 >
                   <SelectTrigger className="h-9">
-                    <SelectValue placeholder="All States" />
+                    <SelectValue placeholder={isLoadingFilters ? "Loading..." : "All States"} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All States</SelectItem>
-                    <SelectItem value="California">California</SelectItem>
-                    <SelectItem value="Texas">Texas</SelectItem>
-                    <SelectItem value="New York">New York</SelectItem>
-                    <SelectItem value="Florida">Florida</SelectItem>
+                    {availableStates.map(state => (
+                      <SelectItem key={state} value={state}>{state}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 
@@ -219,15 +264,16 @@ export function DataManagementSection() {
                   onValueChange={(value) => 
                     setAgencyFilters(prev => ({ ...prev, type: value === 'all' ? undefined : value }))
                   }
+                  disabled={isLoadingFilters}
                 >
                   <SelectTrigger className="h-9">
-                    <SelectValue placeholder="All Types" />
+                    <SelectValue placeholder={isLoadingFilters ? "Loading..." : "All Types"} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Types</SelectItem>
-                    <SelectItem value="City">City</SelectItem>
-                    <SelectItem value="County">County</SelectItem>
-                    <SelectItem value="State">State</SelectItem>
+                    {availableTypes.map(type => (
+                      <SelectItem key={type} value={type}>{type}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
 
@@ -276,16 +322,16 @@ export function DataManagementSection() {
                   onValueChange={(value) => 
                     setContactFilters(prev => ({ ...prev, state: value === 'all' ? undefined : value }))
                   }
+                  disabled={isLoadingFilters}
                 >
                   <SelectTrigger className="h-9">
-                    <SelectValue placeholder="All States" />
+                    <SelectValue placeholder={isLoadingFilters ? "Loading..." : "All States"} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All States</SelectItem>
-                    <SelectItem value="California">California</SelectItem>
-                    <SelectItem value="Texas">Texas</SelectItem>
-                    <SelectItem value="New York">New York</SelectItem>
-                    <SelectItem value="Florida">Florida</SelectItem>
+                    {availableStates.map(state => (
+                      <SelectItem key={state} value={state}>{state}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
 
@@ -420,20 +466,34 @@ export function DataManagementSection() {
             Import Data
           </CardTitle>
           <CardDescription>
-            Upload CSV files to bulk add contacts or agencies to the system
+            Upload CSV files to bulk add contacts or agencies (Max {(IMPORT_CONFIG.MAX_FILE_SIZE / (1024 * 1024)).toFixed(0)}MB per file)
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             {/* Import Contacts */}
             <div className="flex flex-col gap-3 rounded-lg border p-4">
-              <div className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-primary" />
-                <h4 className="font-semibold">Import Contacts</h4>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Users className="h-5 w-5 text-primary" />
+                  <h4 className="font-semibold">Import Contacts</h4>
+                </div>
               </div>
-              <p className="text-sm text-muted-foreground">
-                Required columns: firstName, lastName, email, agencyId
+              <p className="text-sm text-muted-foreground mb-2">
+                Required: firstName, lastName, email, agencyId<br />
+                Optional: phone, title, department, emailType, contactFormUrl
               </p>
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                className="w-full"
+              >
+                <a href="/templates/contacts-import-template.csv" download>
+                  <FileDown className="h-4 w-4 mr-2" />
+                  Download Template
+                </a>
+              </Button>
               <input
                 ref={contactsInputRef}
                 type="file"
@@ -463,13 +523,27 @@ export function DataManagementSection() {
 
             {/* Import Agencies */}
             <div className="flex flex-col gap-3 rounded-lg border p-4">
-              <div className="flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-primary" />
-                <h4 className="font-semibold">Import Agencies</h4>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Building2 className="h-5 w-5 text-primary" />
+                  <h4 className="font-semibold">Import Agencies</h4>
+                </div>
               </div>
-              <p className="text-sm text-muted-foreground">
-                Required columns: name, state, type
+              <p className="text-sm text-muted-foreground mb-2">
+                Required: name, state, type<br />
+                Optional: stateCode, county, population, website
               </p>
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                className="w-full"
+              >
+                <a href="/templates/agencies-import-template.csv" download>
+                  <FileDown className="h-4 w-4 mr-2" />
+                  Download Template
+                </a>
+              </Button>
               <input
                 ref={agenciesInputRef}
                 type="file"

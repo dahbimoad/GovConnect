@@ -26,6 +26,17 @@ enum UserStatus {
   SUSPENDED
 }
 
+enum ImportType {
+  CONTACTS
+  AGENCIES
+}
+
+enum ImportStatus {
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
 model User {
   id        String   @id @default(cuid())
   clerkId   String   @unique
@@ -42,6 +53,7 @@ model User {
 
   contactUnlocks ContactUnlock[]
   dailyUsage     DailyUsage[]
+  importHistory  ImportHistory[]
 
   @@index([clerkId])
   @@map("users")
@@ -123,4 +135,32 @@ model Contact {
   @@index([email])
   @@index([lastName])
   @@map("contacts")
+}
+
+model ImportHistory {
+  id           String       @id @default(cuid())
+  userId       String       @map("user_id")
+  importType   ImportType   @map("import_type")
+  status       ImportStatus
+  fileName     String?      @map("file_name")
+  
+  // Import results
+  totalRows    Int          @map("total_rows")
+  imported     Int
+  skipped      Int
+  errors       Json         // Array of error messages
+  
+  // Metadata
+  fileSize     Int?         @map("file_size") // In bytes
+  duration     Int?         // In milliseconds
+  
+  createdAt    DateTime     @default(now()) @map("created_at")
+  
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([importType])
+  @@index([status])
+  @@index([createdAt])
+  @@map("import_history")
 }
