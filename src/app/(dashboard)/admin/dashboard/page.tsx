@@ -1,9 +1,46 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { requireDbUser } from '@/lib/auth/user';
 import { UserRole } from '@/lib/types/user.type';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Shield, Database, Activity } from 'lucide-react';
+import { AdminDashboardClient } from '@/features/admin/dashboard/components/admin-dashboard-client';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Card, CardContent } from '@/components/ui/card';
+
+function DashboardLoading() {
+    return (
+        <div className="space-y-6">
+            {/* Header */}
+            <div className="space-y-2">
+                <Skeleton className="h-10 w-80" />
+                <Skeleton className="h-5 w-96" />
+            </div>
+
+            {/* Stats Cards */}
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                    <Card key={i}>
+                        <CardContent className="pt-6">
+                            <Skeleton className="h-4 w-24 mb-2" />
+                            <Skeleton className="h-8 w-16 mb-1" />
+                            <Skeleton className="h-3 w-32" />
+                        </CardContent>
+                    </Card>
+                ))}
+            </div>
+
+            {/* Charts */}
+            <div className="grid gap-6 md:grid-cols-2">
+                <Skeleton className="h-[400px] rounded-lg" />
+                <Skeleton className="h-[400px] rounded-lg" />
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-2">
+                <Skeleton className="h-[400px] rounded-lg" />
+                <Skeleton className="h-[400px] rounded-lg" />
+            </div>
+        </div>
+    );
+}
 
 export default async function AdminDashboardPage() {
     const user = await requireDbUser();
@@ -14,95 +51,8 @@ export default async function AdminDashboardPage() {
     }
 
     return (
-        <div className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-                    <Shield className="size-8 text-orange-600" />
-                    Admin Dashboard
-                </h1>
-                <p className="text-muted-foreground mt-2">
-                    System overview and administrative controls
-                </p>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-3">
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-                        <Database className="size-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">Coming Soon</div>
-                        <p className="text-xs text-muted-foreground">
-                            User management system
-                        </p>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">System Status</CardTitle>
-                        <Activity className="size-4 text-green-600" />
-                    </CardHeader>
-                    <CardContent>
-                        <Badge variant="default" className="bg-green-600">Operational</Badge>
-                        <p className="text-xs text-muted-foreground mt-2">
-                            All systems running
-                        </p>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Your Role</CardTitle>
-                        <Shield className="size-4 text-orange-600" />
-                    </CardHeader>
-                    <CardContent>
-                        <Badge variant="default" className="bg-orange-600 text-lg">
-                            {user.role}
-                        </Badge>
-                        <p className="text-xs text-muted-foreground mt-2">
-                            Full system access
-                        </p>
-                    </CardContent>
-                </Card>
-            </div>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Admin Features (Coming Soon)</CardTitle>
-                    <CardDescription>Administrative functionality to be implemented</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="rounded-lg border p-4">
-                        <h3 className="font-semibold mb-2 flex items-center gap-2">
-                            <Database className="size-4" />
-                            Advanced Analytics
-                        </h3>
-                        <p className="text-sm text-muted-foreground">
-                            View system-wide statistics, user activity, and usage patterns across all tiers.
-                        </p>
-                    </div>
-                    <div className="rounded-lg border p-4">
-                        <h3 className="font-semibold mb-2 flex items-center gap-2">
-                            <Shield className="size-4" />
-                            Full Data Access
-                        </h3>
-                        <p className="text-sm text-muted-foreground">
-                            Browse all 923 agencies and 5,000+ contacts without unlock limits. Export data and manage listings.
-                        </p>
-                    </div>
-                    <div className="rounded-lg border p-4">
-                        <h3 className="font-semibold mb-2 flex items-center gap-2">
-                            <Activity className="size-4" />
-                            System Monitoring
-                        </h3>
-                        <p className="text-sm text-muted-foreground">
-                            Monitor API usage, track unlock patterns, and manage tier assignments for users.
-                        </p>
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
+        <Suspense fallback={<DashboardLoading />}>
+            <AdminDashboardClient />
+        </Suspense>
     );
 }
