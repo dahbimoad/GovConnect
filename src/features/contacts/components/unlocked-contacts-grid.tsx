@@ -206,39 +206,45 @@ export function UnlockedContactsGrid() {
                 </div>
               </CardHeader>
 
-              <CardContent className="space-y-4">
-                {/* Department */}
-                {contact.department && (
-                  <div className="text-sm text-muted-foreground">
-                    <span className="font-medium">Department:</span> {contact.department}
-                  </div>
-                )}
+              <CardContent className="space-y-4 flex flex-col">
+                {/* Contact Info Section */}
+                <div className="space-y-4 flex-1">
+                  {/* Department */}
+                  {contact.department && (
+                    <div className="text-sm text-muted-foreground">
+                      <span className="font-medium">Department:</span> {contact.department}
+                    </div>
+                  )}
 
-                {/* Email */}
-                <div className="space-y-1">
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className="flex items-center gap-2 text-sm text-primary hover:underline group/email"
-                  >
-                    <Mail className="h-4 w-4 flex-shrink-0" />
-                    <span className="truncate">{contact.email}</span>
-                  </a>
-                </div>
-
-                {/* Phone */}
-                {contact.phone && (
+                  {/* Email */}
                   <div className="space-y-1">
                     <a
-                      href={`tel:${contact.phone}`}
-                      className="flex items-center gap-2 text-sm text-primary hover:underline group/phone"
+                      href={`mailto:${contact.email}`}
+                      className="flex items-center gap-2 text-sm text-primary hover:underline group/email"
                     >
-                      <Phone className="h-4 w-4 flex-shrink-0" />
-                      <span>{contact.phone}</span>
+                      <Mail className="h-4 w-4 flex-shrink-0" />
+                      <span className="truncate">{contact.email}</span>
                     </a>
                   </div>
-                )}
 
-                <div className="pt-3 border-t space-y-3">
+                  {/* Phone */}
+                  {contact.phone ? (
+                    <div className="space-y-1">
+                      <a
+                        href={`tel:${contact.phone}`}
+                        className="flex items-center gap-2 text-sm text-primary hover:underline group/phone"
+                      >
+                        <Phone className="h-4 w-4 flex-shrink-0" />
+                        <span>{contact.phone}</span>
+                      </a>
+                    </div>
+                  ) : (
+                    <div className="h-6" />
+                  )}
+                </div>
+
+                {/* Agency & Actions Section - Always at the bottom */}
+                <div className="pt-3 border-t space-y-3 mt-auto">
                   {/* Agency */}
                   <button
                     onClick={() => navigateToAgency(contact.agency.id)}
@@ -255,15 +261,14 @@ export function UnlockedContactsGrid() {
                     </div>
                     <ExternalLink className="h-3 w-3 text-muted-foreground opacity-0 group-hover/agency:opacity-100 transition-opacity flex-shrink-0 mt-1" />
                   </button>
+
                   {/* Unlock Timestamp */}
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Clock className="h-3 w-3" />
                     <span>Unlocked {formatDistanceToNow(contact.unlockedAt, { addSuffix: true })}</span>
                   </div>
-                </div>
 
-                {/* AI Email Generator */}
-                <div className="pt-3 border-t">
+                  {/* AI Email Generator */}
                   <AIEmailGenerator 
                     contact={{
                       firstName: contact.firstName,
