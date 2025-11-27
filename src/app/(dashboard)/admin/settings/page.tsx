@@ -38,13 +38,13 @@ export default async function AdminSettingsPage() {
     <div className="space-y-6">
       {/* Page Header */}
       <div className="flex items-center gap-4">
-        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-orange-600/10">
-          <SettingsIcon className="h-6 w-6 text-orange-600" />
+        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
+          <SettingsIcon className="h-6 w-6 text-primary" />
         </div>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Admin Settings</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
           <p className="text-muted-foreground">
-            Manage system configuration, data operations, and monitoring
+            Manage your account, subscription, and preferences
           </p>
         </div>
       </div>

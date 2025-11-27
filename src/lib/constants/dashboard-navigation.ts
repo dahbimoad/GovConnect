@@ -1,12 +1,16 @@
-import { Building2, Users, Settings, UserCog } from 'lucide-react';
+import { LayoutDashboard, Building2, Users, Settings, UserCog } from 'lucide-react';
 import { TabInterface } from '../types/tab.interface';
 import { UserRole } from '../types/user.type';
 
 /**
  * Regular user navigation
- * Note: Home icon in sidebar header goes to /dashboard
  */
 export const DASHBOARD_NAVIGATION: TabInterface[] = [
+    {
+        title: 'Dashboard',
+        url: '/dashboard',
+        icon: LayoutDashboard,
+    },
     {
         title: 'Agencies',
         url: '/agencies',
@@ -26,9 +30,14 @@ export const DASHBOARD_NAVIGATION: TabInterface[] = [
 
 /**
  * Admin navigation
- * Note: Home icon in sidebar header goes to /admin/dashboard
  */
 export const ADMIN_DASHBOARD_NAVIGATION: TabInterface[] = [
+    {
+        title: 'Dashboard',
+        url: '/admin/dashboard',
+        icon: LayoutDashboard,
+        roles: [UserRole.ADMIN],
+    },
     {
         title: 'User Management',
         url: '/admin/users',
@@ -36,19 +45,19 @@ export const ADMIN_DASHBOARD_NAVIGATION: TabInterface[] = [
         roles: [UserRole.ADMIN],
     },
     {
-        title: 'All Agencies',
+        title: 'Agencies',
         url: '/admin/agencies',
         icon: Building2,
         roles: [UserRole.ADMIN],
     },
     {
-        title: 'All Contacts',
+        title: 'Contacts',
         url: '/admin/contacts',
         icon: Users,
         roles: [UserRole.ADMIN],
     },
     {
-        title: 'Admin Settings',
+        title: 'Settings',
         url: '/admin/settings',
         icon: Settings,
         roles: [UserRole.ADMIN],

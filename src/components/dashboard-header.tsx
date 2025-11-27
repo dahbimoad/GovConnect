@@ -71,26 +71,26 @@ export default function DashboardHeader() {
     };
 
     return (
-        <div className="flex items-center justify-between">
-            <div className="flex w-fit items-center gap-2 overflow-hidden transition-all duration-300">
+        <div className="flex w-full items-center justify-between">
+            <div className="flex items-center gap-3 overflow-hidden">
                 <TooltipProvider>
                     <Tooltip delayDuration={100}>
                         <TooltipTrigger asChild>
-                            <SidebarTrigger className="hover:bg-brand/10 hover:text-brand rounded-lg" />
+                            <SidebarTrigger className="hover:bg-muted rounded-md" />
                         </TooltipTrigger>
                         <TooltipContent side="bottom" align="start" className="flex items-center gap-2 py-2">
-                            <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono font-medium text-muted-foreground opacity-100">
+                            <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
                                 <Command className="size-3" />B
                             </kbd>
-                            Toggle Sidebar
+                            <span className="text-xs">Toggle Sidebar</span>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>
-                <Separator orientation="vertical" className="h-6 bg-border" />
+                <Separator orientation="vertical" className="h-5" />
                 <DashboardBreadcrumb />
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
                 {/* Usage Stats - Only show for regular users */}
                 {!isAdmin && (
                     <>
@@ -103,7 +103,7 @@ export default function DashboardHeader() {
                             <TooltipProvider>
                                 <Tooltip delayDuration={100}>
                                     <TooltipTrigger asChild>
-                                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/50 border border-border hover:bg-muted transition-colors cursor-default">
+                                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-muted/50 border hover:bg-muted transition-colors cursor-default">
                                             <span className={cn("text-sm font-semibold tabular-nums", getUsageColor())}>
                                                 {usageData.remaining}
                                             </span>
@@ -111,13 +111,12 @@ export default function DashboardHeader() {
                                             <span className="text-sm text-muted-foreground tabular-nums">
                                                 {usageData.limit}
                                             </span>
-                                            <span className="text-xs text-muted-foreground">unlocks</span>
                                         </div>
                                     </TooltipTrigger>
-                                    <TooltipContent side="bottom">
+                                    <TooltipContent side="bottom" align="end">
                                         <div className="text-xs space-y-1">
                                             <p className="font-semibold">Daily Usage</p>
-                                            <p>Used: {usageData.unlockCount} unlocks today</p>
+                                            <p>Used: {usageData.unlockCount} unlocks</p>
                                             <p>Remaining: {usageData.remaining} unlocks</p>
                                         </div>
                                     </TooltipContent>
@@ -127,13 +126,13 @@ export default function DashboardHeader() {
 
                         {/* Tier Badge - Only show for regular users */}
                         {user && (
-                            <Badge variant="outline" className={cn("gap-1.5 font-semibold", tierConfig.className)}>
+                            <Badge variant="outline" className={cn("gap-1.5 text-xs font-semibold px-2.5 py-1", tierConfig.className)}>
                                 <TierIcon className="h-3.5 w-3.5" />
                                 {tierConfig.label}
                             </Badge>
                         )}
 
-                        <Separator orientation="vertical" className="h-6 bg-border" />
+                        <Separator orientation="vertical" className="h-5" />
                     </>
                 )}
 
@@ -144,7 +143,7 @@ export default function DashboardHeader() {
                 <UserButton
                     appearance={{
                         elements: {
-                            avatarBox: "size-10"
+                            avatarBox: "size-9 ring-2 ring-border ring-offset-2 ring-offset-background",
                         }
                     }}
                 />
