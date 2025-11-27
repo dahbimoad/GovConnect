@@ -2,7 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { requireDbUser } from '@/lib/auth/user';
-import { UserRole } from '@prisma/client';
+import { UserRole, Prisma } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 
@@ -56,7 +56,7 @@ export async function getImportHistory(
     const { page = 1, pageSize = 20, importType, status } = params;
 
     // Build where clause
-    const where: any = {};
+    const where: Prisma.ImportHistoryWhereInput = {};
     if (importType) where.importType = importType;
     if (status) where.status = status;
 

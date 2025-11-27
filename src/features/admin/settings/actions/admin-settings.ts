@@ -7,7 +7,7 @@ import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 import { format } from 'date-fns';
 import { parse } from 'csv-parse/sync';
-import { contactImportSchema, agencyImportSchema, validateRow } from '../lib/csv-validation';
+import { contactImportSchema, agencyImportSchema, validateRow, type ContactImportRow, type AgencyImportRow } from '../lib/csv-validation';
 
 /**
  * Get system statistics for admin dashboard
@@ -351,7 +351,7 @@ export async function importContacts(
     );
 
     // ✅ Validate all rows first (fail fast)
-    const validatedRows: { rowNumber: number; data: any }[] = [];
+    const validatedRows: { rowNumber: number; data: ContactImportRow }[] = [];
     
     for (let i = 0; i < records.length; i++) {
       const row = records[i];
@@ -540,7 +540,7 @@ export async function importAgencies(
     );
 
     // ✅ Validate all rows first
-    const validatedRows: { rowNumber: number; data: any }[] = [];
+    const validatedRows: { rowNumber: number; data: AgencyImportRow }[] = [];
     
     for (let i = 0; i < records.length; i++) {
       const row = records[i];
