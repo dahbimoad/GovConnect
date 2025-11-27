@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { useAdminAgencies } from '../hooks/use-admin-agencies';
+import { useAgencyFilters } from '../hooks/use-agency-filters';
 
 export function AdminAgenciesTable() {
   const router = useRouter();
@@ -40,6 +41,9 @@ export function AdminAgenciesTable() {
     type: typeFilter !== 'ALL' ? typeFilter : undefined,
   });
 
+  const { data: filtersResponse } = useAgencyFilters();
+  const filters = filtersResponse?.status === 'SUCCESS' ? filtersResponse.data : null;
+
   const data = response?.status === 'SUCCESS' ? response.data : null;
 
   const handleSearchChange = (value: string) => {
@@ -51,9 +55,6 @@ export function AdminAgenciesTable() {
     router.push(`/admin/agencies/${agencyId}`);
   };
 
-  const states = ['ALL', 'Washington', 'Ohio', 'Michigan', 'California', 'Arizona'];
-  const types = ['ALL', 'City', 'County'];
-
   return (
     <div className="space-y-4">
       {/* Filters */}
@@ -61,21 +62,22 @@ export function AdminAgenciesTable() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
-            placeholder="Search agencies..."
+            placeholder="Search by name, state, county, type..."
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-9"
-            aria-label="Search agencies by name or location"
+            aria-label="Search agencies by name, state, county, or type"
             role="searchbox"
             type="search"
           />
         </div>
         <Select value={stateFilter} onValueChange={(value) => { setStateFilter(value); setPage(1); }}>
-          <SelectTrigger className="w-full sm:w-[180px]">
+          <SelectTrigger className="w-full sm:w-[180px]" aria-label="Filter by state">
             <SelectValue placeholder="State" />
           </SelectTrigger>
           <SelectContent>
-            {states.map((state) => (
+            <SelectItem value="ALL">All States</SelectItem>
+            {filters?.states.map((state) => (
               <SelectItem key={state} value={state}>
                 {state}
               </SelectItem>
@@ -83,11 +85,12 @@ export function AdminAgenciesTable() {
           </SelectContent>
         </Select>
         <Select value={typeFilter} onValueChange={(value) => { setTypeFilter(value); setPage(1); }}>
-          <SelectTrigger className="w-full sm:w-[180px]">
+          <SelectTrigger className="w-full sm:w-[180px]" aria-label="Filter by agency type">
             <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent>
-            {types.map((type) => (
+            <SelectItem value="ALL">All Types</SelectItem>
+            {filters?.types.map((type) => (
               <SelectItem key={type} value={type}>
                 {type}
               </SelectItem>

@@ -68,6 +68,7 @@ export async function getAdminAgencies(
         { name: { contains: search, mode: 'insensitive' } },
         { state: { contains: search, mode: 'insensitive' } },
         { county: { contains: search, mode: 'insensitive' } },
+        { type: { contains: search, mode: 'insensitive' } },
       ];
     }
 

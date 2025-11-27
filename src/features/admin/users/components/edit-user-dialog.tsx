@@ -75,8 +75,9 @@ export function EditUserDialog({ user, disabled = false }: EditUserDialogProps) 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="ghost" size="sm" disabled={disabled}>
-                    <Edit className="h-4 w-4" />
+                <Button variant="ghost" size="sm" className="w-full justify-start" disabled={disabled}>
+                    <Edit className="mr-2 h-4 w-4" />
+                    Edit
                 </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[400px]">

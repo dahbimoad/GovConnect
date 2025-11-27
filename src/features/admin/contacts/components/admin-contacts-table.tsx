@@ -13,12 +13,22 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useAdminContacts } from '../hooks/use-admin-contacts';
+import { useAgencyFilters } from '../../agencies/hooks/use-agency-filters';
 
 export function AdminContactsTable() {
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [stateFilter, setStateFilter] = useState<string>('ALL');
+  const [typeFilter, setTypeFilter] = useState<string>('ALL');
 
   const pageSize = 15;
 
@@ -26,7 +36,12 @@ export function AdminContactsTable() {
     page,
     pageSize,
     search: search || undefined,
+    state: stateFilter !== 'ALL' ? stateFilter : undefined,
+    type: typeFilter !== 'ALL' ? typeFilter : undefined,
   });
+
+  const { data: filtersResponse } = useAgencyFilters();
+  const filters = filtersResponse?.status === 'SUCCESS' ? filtersResponse.data : null;
 
   const data = response?.status === 'SUCCESS' ? response.data : null;
 
@@ -41,18 +56,46 @@ export function AdminContactsTable() {
 
   return (
     <div className="space-y-4">
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
-        <Input
-          placeholder="Search contacts..."
-          value={search}
-          onChange={(e) => handleSearchChange(e.target.value)}
-          className="pl-9"
-          aria-label="Search contacts by name or email"
-          role="searchbox"
-          type="search"
-        />
+      {/* Search and Filters */}
+      <div className="flex flex-col sm:flex-row gap-4">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          <Input
+            placeholder="Search by name, email, title, agency..."
+            value={search}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            className="pl-9"
+            aria-label="Search contacts by name, email, title, or agency"
+            role="searchbox"
+            type="search"
+          />
+        </div>
+        <Select value={stateFilter} onValueChange={(value) => { setStateFilter(value); setPage(1); }}>
+          <SelectTrigger className="w-full sm:w-[180px]" aria-label="Filter by state">
+            <SelectValue placeholder="State" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">All States</SelectItem>
+            {filters?.states.map((state) => (
+              <SelectItem key={state} value={state}>
+                {state}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={typeFilter} onValueChange={(value) => { setTypeFilter(value); setPage(1); }}>
+          <SelectTrigger className="w-full sm:w-[180px]" aria-label="Filter by agency type">
+            <SelectValue placeholder="Type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ALL">All Types</SelectItem>
+            {filters?.types.map((type) => (
+              <SelectItem key={type} value={type}>
+                {type}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Table */}
@@ -82,8 +125,8 @@ export function AdminContactsTable() {
                   <div className="flex flex-col items-center gap-2">
                     <Users2 className="h-12 w-12 text-muted-foreground/50" />
                     <p className="text-sm text-muted-foreground">
-                      {search
-                        ? 'No contacts found matching your search'
+                      {search || stateFilter !== 'ALL' || typeFilter !== 'ALL'
+                        ? 'No contacts found matching your filters'
                         : 'No contacts found'}
                     </p>
                   </div>

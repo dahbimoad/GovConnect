@@ -27,6 +27,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUnlockedContacts } from '../hooks/use-unlocked-contacts';
+import { useAgencyFilters } from '../../agencies/hooks/use-agency-filters';
 import { formatDistanceToNow } from 'date-fns';
 import { AIEmailGenerator } from './ai-email-generator';
 
@@ -34,6 +35,8 @@ export function UnlockedContactsGrid() {
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [stateFilter, setStateFilter] = useState<string>('ALL');
+  const [typeFilter, setTypeFilter] = useState<string>('ALL');
   const [sortBy, setSortBy] = useState<'recent' | 'firstName' | 'lastName' | 'agency'>('recent');
 
   const pageSize = 12;
@@ -42,9 +45,14 @@ export function UnlockedContactsGrid() {
     page,
     pageSize,
     search: search || undefined,
+    state: stateFilter !== 'ALL' ? stateFilter : undefined,
+    type: typeFilter !== 'ALL' ? typeFilter : undefined,
     sortBy,
     sortOrder: sortBy === 'recent' ? 'desc' : 'asc',
   });
+
+  const { data: filtersResponse } = useAgencyFilters();
+  const filters = filtersResponse?.status === 'SUCCESS' ? filtersResponse.data : null;
 
   const data = response?.status === 'SUCCESS' ? response.data : null;
 
@@ -85,11 +93,11 @@ export function UnlockedContactsGrid() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" aria-hidden="true" />
             <Input
-              placeholder="Search your unlocked contacts..."
+              placeholder="Search by name, email, title, agency..."
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="pl-10 h-11"
-              aria-label="Search unlocked contacts"
+              aria-label="Search unlocked contacts by name, email, title, or agency"
               role="searchbox"
               type="search"
             />
@@ -105,6 +113,32 @@ export function UnlockedContactsGrid() {
             )}
           </div>
           <div className="flex gap-2">
+            <Select value={stateFilter} onValueChange={(value) => { setStateFilter(value); setPage(1); }}>
+              <SelectTrigger className="w-full sm:w-[140px] h-11" aria-label="Filter by state">
+                <SelectValue placeholder="State" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All States</SelectItem>
+                {filters?.states.map((state) => (
+                  <SelectItem key={state} value={state}>
+                    {state}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={typeFilter} onValueChange={(value) => { setTypeFilter(value); setPage(1); }}>
+              <SelectTrigger className="w-full sm:w-[140px] h-11" aria-label="Filter by agency type">
+                <SelectValue placeholder="Type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Types</SelectItem>
+                {filters?.types.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {type}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Select value={sortBy} onValueChange={handleSortChange}>
               <SelectTrigger className="w-full sm:w-[200px] h-11">
                 <ArrowUpDown className="h-4 w-4 mr-2" />
@@ -168,8 +202,8 @@ export function UnlockedContactsGrid() {
             </div>
             <h3 className="text-lg font-semibold mb-2">No Unlocked Contacts Yet</h3>
             <p className="text-sm text-muted-foreground text-center max-w-sm mb-6">
-              {search
-                ? 'No contacts match your search. Try different keywords.'
+              {search || stateFilter !== 'ALL' || typeFilter !== 'ALL'
+                ? 'No contacts match your search or filters. Try adjusting them.'
                 : 'Start unlocking contacts by browsing agencies and clicking the unlock button on contacts you need.'}
             </p>
             {!search && (

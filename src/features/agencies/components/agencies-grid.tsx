@@ -15,6 +15,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useAgencies } from '../hooks/use-agencies';
+import { useAgencyFilters } from '../hooks/use-agency-filters';
 
 export function AgenciesGrid() {
   const router = useRouter();
@@ -34,6 +35,9 @@ export function AgenciesGrid() {
     type: typeFilter !== 'ALL' ? typeFilter : undefined,
   });
 
+  const { data: filtersResponse } = useAgencyFilters();
+  const filters = filtersResponse?.status === 'SUCCESS' ? filtersResponse.data : null;
+
   const data = response?.status === 'SUCCESS' ? response.data : null;
 
   const handleSearchChange = (value: string) => {
@@ -45,9 +49,6 @@ export function AgenciesGrid() {
     router.push(`/agencies/${agencyId}`);
   };
 
-  const states = ['ALL', 'Washington', 'Ohio', 'Michigan', 'California', 'Arizona'];
-  const types = ['ALL', 'City', 'County'];
-
   return (
     <div className="space-y-6">
       {/* Search & Filters */}
@@ -56,11 +57,11 @@ export function AgenciesGrid() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" aria-hidden="true" />
             <Input
-              placeholder="Search agencies by name, state, or county..."
+              placeholder="Search by name, state, county, type..."
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="pl-10 h-12 text-base"
-              aria-label="Search agencies by name, state, or county"
+              aria-label="Search agencies by name, state, county, or type"
               role="searchbox"
               type="search"
             />
@@ -84,25 +85,27 @@ export function AgenciesGrid() {
         {showFilters && (
           <div className="flex flex-col sm:flex-row gap-3 p-4 border rounded-lg bg-muted/30 animate-in slide-in-from-top-2">
             <Select value={stateFilter} onValueChange={(value) => { setStateFilter(value); setPage(1); }}>
-              <SelectTrigger className="sm:w-[200px]">
+              <SelectTrigger className="sm:w-[200px]" aria-label="Filter by state">
                 <SelectValue placeholder="State" />
               </SelectTrigger>
               <SelectContent>
-                {states.map((state) => (
+                <SelectItem value="ALL">All States</SelectItem>
+                {filters?.states.map((state) => (
                   <SelectItem key={state} value={state}>
-                    {state === 'ALL' ? 'All States' : state}
+                    {state}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <Select value={typeFilter} onValueChange={(value) => { setTypeFilter(value); setPage(1); }}>
-              <SelectTrigger className="sm:w-[200px]">
+              <SelectTrigger className="sm:w-[200px]" aria-label="Filter by agency type">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent>
-                {types.map((type) => (
+                <SelectItem value="ALL">All Types</SelectItem>
+                {filters?.types.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {type === 'ALL' ? 'All Types' : type}
+                    {type}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -37,6 +37,8 @@ export interface GetContactsParams {
   pageSize: number;
   search?: string;
   agencyId?: string;
+  state?: string;
+  type?: string;
   sortBy?: 'firstName' | 'lastName' | 'title';
   sortOrder?: 'asc' | 'desc';
 }
@@ -82,6 +84,8 @@ export async function getContacts(
       pageSize,
       search,
       agencyId,
+      state,
+      type,
       sortBy = 'lastName',
       sortOrder = 'asc',
     } = params;
@@ -97,11 +101,20 @@ export async function getContacts(
         { email: { contains: search, mode: 'insensitive' } },
         { title: { contains: search, mode: 'insensitive' } },
         { department: { contains: search, mode: 'insensitive' } },
+        { agency: { name: { contains: search, mode: 'insensitive' } } },
       ];
     }
 
     if (agencyId) {
       where.agencyId = agencyId;
+    }
+
+    if (state) {
+      where.agency = { ...where.agency, state };
+    }
+
+    if (type) {
+      where.agency = { ...where.agency, type };
     }
 
     // Fetch contacts and total count
