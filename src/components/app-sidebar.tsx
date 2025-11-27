@@ -1,8 +1,6 @@
 'use client';
 
 import Image from "next/image";
-import Link from "next/link";
-import { UserButton } from "@clerk/nextjs";
 import { Shield, Zap, Rocket, Crown } from "lucide-react";
 
 import DashboardNavItems from "@/components/dashboard-nav-items";
@@ -83,17 +81,17 @@ export default function AppSidebar() {
     
     return (
         <Sidebar collapsible="icon" className={style.className}>
-            <SidebarHeader className={cn("border-b border-sidebar-border", style.headerGlow)}>
+            <SidebarHeader className={cn("border-b border-sidebar-border px-4 h-[57px] flex items-center", style.headerGlow)}>
                 <SidebarMenu>
-                    <SidebarMenuItem>
-                        <div className="flex items-center gap-2 px-2 py-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
+                    <SidebarMenuItem className="list-none">
+                        <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
                             {/* Light mode logo */}
                             <Image
                                 src="/logo.svg"
                                 alt="GovConnect"
                                 width={140}
                                 height={32}
-                                className="h-8 w-auto group-data-[collapsible=icon]:hidden dark:hidden"
+                                className="h-7 w-auto group-data-[collapsible=icon]:hidden dark:hidden"
                                 priority
                             />
                             {/* Dark mode logo */}
@@ -102,7 +100,7 @@ export default function AppSidebar() {
                                 alt="GovConnect"
                                 width={140}
                                 height={32}
-                                className="hidden h-8 w-auto group-data-[collapsible=icon]:hidden dark:block"
+                                className="hidden h-7 w-auto group-data-[collapsible=icon]:hidden dark:block"
                                 priority
                             />
                             {/* Icon only when collapsed */}
@@ -111,7 +109,7 @@ export default function AppSidebar() {
                                 alt="GovConnect"
                                 width={32}
                                 height={32}
-                                className="hidden h-8 w-8 group-data-[collapsible=icon]:block"
+                                className="hidden h-7 w-7 group-data-[collapsible=icon]:block"
                                 priority
                             />
                         </div>
@@ -119,26 +117,11 @@ export default function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent className="px-2">
+            <SidebarContent className="px-3 py-4">
                 <SidebarGroup>
-                    <div className="flex items-center justify-between px-2 mb-2">
-                        <SidebarGroupLabel className="text-xs font-semibold text-sidebar-foreground/70">
-                            Navigation
-                        </SidebarGroupLabel>
-                        {/* Tier/Role Badge */}
-                        {user && (
-                            <Badge 
-                                variant="outline" 
-                                className={cn(
-                                    "gap-1 text-xs font-semibold group-data-[collapsible=icon]:hidden",
-                                    style.badge.className
-                                )}
-                            >
-                                <BadgeIcon className="h-3 w-3" />
-                                {style.badge.label}
-                            </Badge>
-                        )}
-                    </div>
+                    <SidebarGroupLabel className="px-2 text-xs font-semibold text-sidebar-foreground/70 mb-2">
+                        Navigation
+                    </SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu className="gap-1">
                             <DashboardNavItems />
@@ -147,38 +130,25 @@ export default function AppSidebar() {
                 </SidebarGroup>
             </SidebarContent>
 
-            <SidebarFooter className="border-t border-sidebar-border mt-auto">
-                <SidebarMenu>
-                    <SidebarMenuItem className="px-2 py-2">
-                        <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:justify-center">
-                            <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
-                                <UserButton
-                                    appearance={{
-                                        elements: {
-                                            avatarBox: "h-8 w-8",
-                                        },
-                                    }}
-                                />
-                                <div className="flex flex-col text-sm">
-                                    <span className="font-medium text-sidebar-foreground">Account</span>
-                                    <span className="text-xs text-sidebar-foreground/70">Manage profile</span>
-                                </div>
-                            </div>
-                            <div className="hidden group-data-[collapsible=icon]:block">
-                                <UserButton
-                                    appearance={{
-                                        elements: {
-                                            avatarBox: "h-8 w-8",
-                                        },
-                                    }}
-                                />
-                            </div>
-                            <div className="group-data-[collapsible=icon]:hidden">
-                                <ThemeSwitcher />
-                            </div>
-                        </div>
-                    </SidebarMenuItem>
-                </SidebarMenu>
+            <SidebarFooter className="mt-auto p-4">
+                <div className="flex items-center justify-between gap-3 group-data-[collapsible=icon]:justify-center">
+                    {/* Tier/Role Badge */}
+                    {user && (
+                        <Badge 
+                            variant="outline" 
+                            className={cn(
+                                "gap-1.5 text-xs font-semibold group-data-[collapsible=icon]:hidden",
+                                style.badge.className
+                            )}
+                        >
+                            <BadgeIcon className="h-3.5 w-3.5" />
+                            {style.badge.label}
+                        </Badge>
+                    )}
+                    
+                    {/* Theme Switcher */}
+                    <ThemeSwitcher />
+                </div>
             </SidebarFooter>
         </Sidebar>
     );
