@@ -132,37 +132,37 @@ export function UnlockActivityChart({ data, totalUnlocksThisWeek, topAgencies, t
           <Chart options={options} series={series} type="bar" height={220} />
         </div>
 
-        {/* Top Agencies and Regions Charts */}
+        {/* Top Agencies and Regions - Professional Rankings */}
         <div className="space-y-6 mt-6 pt-6 border-t">
           {/* Top Row: Agencies and Regions */}
           <div className="grid grid-cols-2 gap-6">
-            {/* Top Agencies Chart */}
+            {/* Top Agencies Ranking */}
             <div>
-              <h4 className="text-sm font-semibold mb-4 flex items-center gap-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                Top Agencies
+              <h4 className="text-sm font-semibold mb-4 flex items-center gap-2 text-foreground">
+                <div className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                Top Agencies by Unlocks
               </h4>
               {topAgencies.length === 0 ? (
-                <div className="flex items-center justify-center py-8 text-xs text-muted-foreground">
-                  No data available
+                <div className="flex items-center justify-center py-8 text-xs text-muted-foreground bg-muted/30 rounded-lg border border-dashed">
+                  No unlock data available
                 </div>
               ) : (
-                <TopAgenciesChart data={topAgencies} isDark={isDark} />
+                <TopAgenciesRanking data={topAgencies} />
               )}
             </div>
 
-            {/* Top Regions Chart */}
+            {/* Top Regions Ranking */}
             <div>
-              <h4 className="text-sm font-semibold mb-4 flex items-center gap-2">
+              <h4 className="text-sm font-semibold mb-4 flex items-center gap-2 text-foreground">
                 <div className="h-1.5 w-1.5 rounded-full bg-green-500" />
-                Top Regions
+                Top Regions by Unlocks
               </h4>
               {topRegions.length === 0 ? (
-                <div className="flex items-center justify-center py-8 text-xs text-muted-foreground">
-                  No data available
+                <div className="flex items-center justify-center py-8 text-xs text-muted-foreground bg-muted/30 rounded-lg border border-dashed">
+                  No unlock data available
                 </div>
               ) : (
-                <TopRegionsChart data={topRegions} isDark={isDark} />
+                <TopRegionsRanking data={topRegions} />
               )}
             </div>
           </div>
@@ -181,174 +181,126 @@ export function UnlockActivityChart({ data, totalUnlocksThisWeek, topAgencies, t
   );
 }
 
-// Top Agencies Horizontal Bar Chart
-function TopAgenciesChart({ data, isDark }: { data: { agencyName: string; unlocks: number }[]; isDark: boolean }) {
-  const options: ApexOptions = {
-    chart: {
-      type: 'bar',
-      fontFamily: 'inherit',
-      toolbar: {
-        show: false,
-      },
-      background: 'transparent',
-      foreColor: isDark ? '#9ca3af' : '#6b7280',
-    },
-    theme: {
-      mode: isDark ? 'dark' : 'light',
-    },
-    colors: ['#3b82f6'],
-    plotOptions: {
-      bar: {
-        horizontal: true,
-        borderRadius: 6,
-        borderRadiusApplication: 'end',
-        barHeight: '60%',
-        distributed: false,
-      },
-    },
-    dataLabels: {
-      enabled: true,
-      style: {
-        fontSize: '11px',
-        fontWeight: 600,
-        colors: ['#fff'],
-      },
-      offsetX: -20,
-    },
-    grid: {
-      show: false,
-    },
-    xaxis: {
-      categories: data.map(d => d.agencyName.length > 25 ? d.agencyName.substring(0, 25) + '...' : d.agencyName),
-      labels: {
-        show: false,
-      },
-      axisBorder: {
-        show: false,
-      },
-      axisTicks: {
-        show: false,
-      },
-    },
-    yaxis: {
-      labels: {
-        style: {
-          fontSize: '11px',
-          fontWeight: 500,
-        },
-        maxWidth: 150,
-      },
-    },
-    tooltip: {
-      y: {
-        formatter: (val: number) => `${val} unlocks`,
-        title: {
-          formatter: () => '',
-        },
-      },
-      custom: function({ series, seriesIndex, dataPointIndex }) {
-        const agency = data[dataPointIndex];
-        return `
-          <div class="px-3 py-2 text-xs">
-            <div class="font-semibold mb-1">${agency.agencyName}</div>
-            <div class="text-muted-foreground">${series[seriesIndex][dataPointIndex]} unlocks</div>
-          </div>
-        `;
-      },
-    },
-  };
-
-  const series = [
-    {
-      name: 'Unlocks',
-      data: data.map(d => d.unlocks),
-    },
-  ];
+// Professional Top Agencies Ranking List
+function TopAgenciesRanking({ data }: { data: { agencyName: string; unlocks: number }[] }) {
+  if (!data || data.length === 0) return null;
+  
+  const maxUnlocks = Math.max(...data.map(d => d.unlocks));
+  const totalUnlocks = data.reduce((sum, d) => sum + d.unlocks, 0);
 
   return (
-    <div className="-ml-4">
-      <Chart options={options} series={series} type="bar" height={180} />
+    <div className="space-y-3">
+      {data.map((agency, index) => {
+        const percentage = maxUnlocks > 0 ? (agency.unlocks / maxUnlocks) * 100 : 0;
+        const sharePercentage = totalUnlocks > 0 ? (agency.unlocks / totalUnlocks) * 100 : 0;
+        
+        return (
+          <div
+            key={agency.agencyName}
+            className="group relative flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-all duration-200 border border-transparent hover:border-blue-200 dark:hover:border-blue-800"
+          >
+            {/* Rank Badge */}
+            <div className={`flex items-center justify-center w-7 h-7 rounded-md font-bold text-xs shrink-0 transition-all duration-200 ${
+              index === 0 
+                ? 'bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-sm' 
+                : index === 1 
+                ? 'bg-gradient-to-br from-slate-300 to-slate-400 text-slate-900 shadow-sm'
+                : index === 2
+                ? 'bg-gradient-to-br from-amber-600 to-amber-700 text-white shadow-sm'
+                : 'bg-muted text-muted-foreground'
+            }`}>
+              #{index + 1}
+            </div>
+
+            {/* Agency Info */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <h5 className="text-sm font-medium text-foreground truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  {agency.agencyName}
+                </h5>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                    {agency.unlocks}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    ({sharePercentage.toFixed(1)}%)
+                  </span>
+                </div>
+              </div>
+              
+              {/* Progress Bar */}
+              <div className="relative h-1.5 bg-muted rounded-full overflow-hidden">
+                <div
+                  className="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all duration-500 ease-out"
+                  style={{ width: `${percentage}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-// Top Regions Horizontal Bar Chart
-function TopRegionsChart({ data, isDark }: { data: { state: string; unlocks: number }[]; isDark: boolean }) {
-  const options: ApexOptions = {
-    chart: {
-      type: 'bar',
-      fontFamily: 'inherit',
-      toolbar: {
-        show: false,
-      },
-      background: 'transparent',
-      foreColor: isDark ? '#9ca3af' : '#6b7280',
-    },
-    theme: {
-      mode: isDark ? 'dark' : 'light',
-    },
-    colors: ['#10b981'],
-    plotOptions: {
-      bar: {
-        horizontal: true,
-        borderRadius: 6,
-        borderRadiusApplication: 'end',
-        barHeight: '60%',
-        distributed: false,
-      },
-    },
-    dataLabels: {
-      enabled: true,
-      style: {
-        fontSize: '11px',
-        fontWeight: 600,
-        colors: ['#fff'],
-      },
-      offsetX: -20,
-    },
-    grid: {
-      show: false,
-    },
-    xaxis: {
-      categories: data.map(d => d.state),
-      labels: {
-        show: false,
-      },
-      axisBorder: {
-        show: false,
-      },
-      axisTicks: {
-        show: false,
-      },
-    },
-    yaxis: {
-      labels: {
-        style: {
-          fontSize: '11px',
-          fontWeight: 500,
-        },
-      },
-    },
-    tooltip: {
-      y: {
-        formatter: (val: number) => `${val} unlocks`,
-        title: {
-          formatter: () => '',
-        },
-      },
-    },
-  };
-
-  const series = [
-    {
-      name: 'Unlocks',
-      data: data.map(d => d.unlocks),
-    },
-  ];
+// Professional Top Regions Ranking List
+function TopRegionsRanking({ data }: { data: { state: string; unlocks: number }[] }) {
+  if (!data || data.length === 0) return null;
+  
+  const maxUnlocks = Math.max(...data.map(d => d.unlocks));
+  const totalUnlocks = data.reduce((sum, d) => sum + d.unlocks, 0);
 
   return (
-    <div className="-ml-4">
-      <Chart options={options} series={series} type="bar" height={180} />
+    <div className="space-y-3">
+      {data.map((region, index) => {
+        const percentage = maxUnlocks > 0 ? (region.unlocks / maxUnlocks) * 100 : 0;
+        const sharePercentage = totalUnlocks > 0 ? (region.unlocks / totalUnlocks) * 100 : 0;
+        
+        return (
+          <div
+            key={region.state}
+            className="group relative flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-all duration-200 border border-transparent hover:border-green-200 dark:hover:border-green-800"
+          >
+            {/* Rank Badge */}
+            <div className={`flex items-center justify-center w-7 h-7 rounded-md font-bold text-xs shrink-0 transition-all duration-200 ${
+              index === 0 
+                ? 'bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-sm' 
+                : index === 1 
+                ? 'bg-gradient-to-br from-slate-300 to-slate-400 text-slate-900 shadow-sm'
+                : index === 2
+                ? 'bg-gradient-to-br from-amber-600 to-amber-700 text-white shadow-sm'
+                : 'bg-muted text-muted-foreground'
+            }`}>
+              #{index + 1}
+            </div>
+
+            {/* Region Info */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <h5 className="text-sm font-medium text-foreground truncate group-hover:text-green-600 dark:group-hover:text-green-400 transition-colors">
+                  {region.state}
+                </h5>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs font-semibold text-green-600 dark:text-green-400">
+                    {region.unlocks}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    ({sharePercentage.toFixed(1)}%)
+                  </span>
+                </div>
+              </div>
+              
+              {/* Progress Bar */}
+              <div className="relative h-1.5 bg-muted rounded-full overflow-hidden">
+                <div
+                  className="absolute inset-y-0 left-0 bg-gradient-to-r from-green-500 to-green-600 rounded-full transition-all duration-500 ease-out"
+                  style={{ width: `${percentage}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

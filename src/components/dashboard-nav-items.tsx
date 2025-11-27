@@ -54,7 +54,7 @@ export default function DashboardNavItems() {
                                 <item.icon
                                     className={cn(
                                         'size-4 transition-colors',
-                                        pathname === item.url && 'text-primary'
+                                        (pathname === item.url || pathname?.startsWith(item.url + '/')) && 'text-primary'
                                     )}
                                 />
                                 <span className="font-medium">{item.title}</span>
@@ -66,7 +66,7 @@ export default function DashboardNavItems() {
                                     <SidebarMenuSubItem>
                                         <SidebarMenuButton
                                             asChild
-                                            isActive={pathname === child.url}
+                                            isActive={pathname === child.url || pathname?.startsWith(child.url + '/')}
                                             tooltip={child.title}
                                             className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground transition-colors pl-8"
                                         >
@@ -77,13 +77,13 @@ export default function DashboardNavItems() {
                                                 <child.icon
                                                     className={cn(
                                                         'size-4 transition-colors',
-                                                        pathname === child.url && 'text-primary'
+                                                        (pathname === child.url || pathname?.startsWith(child.url + '/')) && 'text-primary'
                                                     )}
                                                 />
                                                 <span
                                                     className={cn(
                                                         'font-medium',
-                                                        pathname === child.url && 'text-primary'
+                                                        (pathname === child.url || pathname?.startsWith(child.url + '/')) && 'text-primary'
                                                     )}
                                                 >
                                                     {child.title}
@@ -103,7 +103,7 @@ export default function DashboardNavItems() {
                 <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                         asChild
-                        isActive={pathname === item.url}
+                        isActive={pathname === item.url || pathname?.startsWith(item.url + '/')}
                         tooltip={item.title}
                         className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground transition-colors"
                     >
@@ -111,13 +111,13 @@ export default function DashboardNavItems() {
                             <item.icon
                                 className={cn(
                                     'size-4 transition-colors',
-                                    pathname === item.url && 'text-primary'
+                                    (pathname === item.url || pathname?.startsWith(item.url + '/')) && 'text-primary'
                                 )}
                             />
                             <span
                                 className={cn(
                                     'font-medium',
-                                    pathname === item.url && 'text-primary'
+                                    (pathname === item.url || pathname?.startsWith(item.url + '/')) && 'text-primary'
                                 )}
                             >
                                 {item.title}
