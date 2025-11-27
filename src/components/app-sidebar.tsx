@@ -81,19 +81,12 @@ export default function AppSidebar() {
     const style = getSidebarStyle();
     const BadgeIcon = style.badge.icon;
     
-    // Determine home URL based on user role
-    const homeUrl = isAdmin ? '/admin/dashboard' : '/dashboard';
-    
     return (
         <Sidebar collapsible="icon" className={style.className}>
             <SidebarHeader className={cn("border-b border-sidebar-border", style.headerGlow)}>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <Link
-                            href={homeUrl}
-                            className="flex items-center gap-2 px-2 py-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2 hover:bg-sidebar-accent rounded-md transition-colors"
-                            title="Go to Dashboard"
-                        >
+                        <div className="flex items-center gap-2 px-2 py-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
                             {/* Light mode logo */}
                             <Image
                                 src="/logo.svg"
@@ -121,7 +114,7 @@ export default function AppSidebar() {
                                 className="hidden h-8 w-8 group-data-[collapsible=icon]:block"
                                 priority
                             />
-                        </Link>
+                        </div>
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
