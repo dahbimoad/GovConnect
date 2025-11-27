@@ -403,6 +403,7 @@ export async function importContacts(csvData: string): Promise<
                 title: data.title || null,
                 department: data.department || null,
                 emailType: data.emailType || null,
+                contactFormUrl: data.contactFormUrl || null,
                 agencyId: data.agencyId,
               },
             })
@@ -526,6 +527,7 @@ export async function importAgencies(csvData: string): Promise<
                 type: data.type,
                 county: data.county || null,
                 population: data.population ? parseInt(data.population) : null,
+                website: data.website || null,
               },
             })
           )

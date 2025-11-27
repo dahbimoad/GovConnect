@@ -11,6 +11,7 @@ export const contactImportSchema = z.object({
   title: z.string().max(200).optional().nullable(),
   department: z.string().max(200).optional().nullable(),
   emailType: z.string().max(50).optional().nullable(),
+  contactFormUrl: z.string().url('Invalid URL format').max(500).optional().nullable().or(z.literal('')),
   agencyId: z.string().min(1, 'Agency ID is required'),
 });
 
@@ -24,6 +25,7 @@ export const agencyImportSchema = z.object({
   type: z.string().min(1, 'Type is required').max(50),
   county: z.string().max(100).optional().nullable(),
   population: z.string().regex(/^\d*$/, 'Population must be a number').optional().nullable(),
+  website: z.string().url('Invalid URL format').max(500).optional().nullable().or(z.literal('')),
 });
 
 export type ContactImportRow = z.infer<typeof contactImportSchema>;

@@ -36,9 +36,10 @@ import {
   importContacts,
 } from '../actions/admin-settings';
 import { getAgencyStates, getAgencyTypes } from '../actions/get-filter-options';
+import { IMPORT_CONFIG } from '@/lib/config/env';
 
-// File size limit: 5MB
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+// File size limit from environment config
+const MAX_FILE_SIZE = IMPORT_CONFIG.MAX_FILE_SIZE || 5 * 1024 * 1024;
 
 export function DataManagementSection() {
   const [isExporting, setIsExporting] = useState<string | null>(null);
@@ -162,10 +163,11 @@ export function DataManagementSection() {
       return;
     }
 
-    // ✅ Validate file size (10MB max)
+    // ✅ Validate file size
     if (file.size > MAX_FILE_SIZE) {
+      const maxSizeMB = (MAX_FILE_SIZE / (1024 * 1024)).toFixed(0);
       toast.error('File too large', {
-        description: `Maximum file size is 10MB. Your file is ${(file.size / (1024 * 1024)).toFixed(2)}MB`,
+        description: `Maximum file size is ${maxSizeMB}MB. Your file is ${(file.size / (1024 * 1024)).toFixed(2)}MB`,
       });
       return;
     }
@@ -464,7 +466,7 @@ export function DataManagementSection() {
             Import Data
           </CardTitle>
           <CardDescription>
-            Upload CSV files to bulk add contacts or agencies (Max 10MB per file)
+            Upload CSV files to bulk add contacts or agencies (Max {(IMPORT_CONFIG.MAX_FILE_SIZE / (1024 * 1024)).toFixed(0)}MB per file)
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -476,20 +478,22 @@ export function DataManagementSection() {
                   <Users className="h-5 w-5 text-primary" />
                   <h4 className="font-semibold">Import Contacts</h4>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  asChild
-                  className="h-8 px-2"
-                >
-                  <a href="/templates/contacts-import-template.csv" download>
-                    <FileDown className="h-4 w-4" />
-                  </a>
-                </Button>
               </div>
-              <p className="text-sm text-muted-foreground">
-                Required: firstName, lastName, email, agencyId
+              <p className="text-sm text-muted-foreground mb-2">
+                Required: firstName, lastName, email, agencyId<br />
+                Optional: phone, title, department, emailType, contactFormUrl
               </p>
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                className="w-full"
+              >
+                <a href="/templates/contacts-import-template.csv" download>
+                  <FileDown className="h-4 w-4 mr-2" />
+                  Download Template
+                </a>
+              </Button>
               <input
                 ref={contactsInputRef}
                 type="file"
@@ -524,20 +528,22 @@ export function DataManagementSection() {
                   <Building2 className="h-5 w-5 text-primary" />
                   <h4 className="font-semibold">Import Agencies</h4>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  asChild
-                  className="h-8 px-2"
-                >
-                  <a href="/templates/agencies-import-template.csv" download>
-                    <FileDown className="h-4 w-4" />
-                  </a>
-                </Button>
               </div>
-              <p className="text-sm text-muted-foreground">
-                Required: name, state, type
+              <p className="text-sm text-muted-foreground mb-2">
+                Required: name, state, type<br />
+                Optional: stateCode, county, population, website
               </p>
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                className="w-full"
+              >
+                <a href="/templates/agencies-import-template.csv" download>
+                  <FileDown className="h-4 w-4 mr-2" />
+                  Download Template
+                </a>
+              </Button>
               <input
                 ref={agenciesInputRef}
                 type="file"
