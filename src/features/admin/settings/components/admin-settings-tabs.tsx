@@ -1,8 +1,8 @@
 'use client';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Shield, Database, Activity, Settings } from 'lucide-react';
-import { AdminProfileSection } from './admin-profile-section';
+import { User, Database, Activity, Settings } from 'lucide-react';
+import { AccountSection } from '@/features/settings/components/account-section';
 import { DataManagementSection } from './data-management-section';
 import { SystemMonitoringSection } from './system-monitoring-section';
 import { AdvancedSettingsSection } from './advanced-settings-section';
@@ -23,7 +23,7 @@ export function AdminSettingsTabs({ admin }: AdminSettingsTabsProps) {
     <Tabs defaultValue="general" className="space-y-6">
       <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:inline-grid">
         <TabsTrigger value="general" className="gap-2">
-          <Shield className="h-4 w-4" />
+          <User className="h-4 w-4" />
           <span className="hidden sm:inline">General</span>
         </TabsTrigger>
         <TabsTrigger value="data" className="gap-2">
@@ -41,7 +41,7 @@ export function AdminSettingsTabs({ admin }: AdminSettingsTabsProps) {
       </TabsList>
 
       <TabsContent value="general" className="space-y-6">
-        <AdminProfileSection admin={admin} />
+        <AccountSection user={admin} />
       </TabsContent>
 
       <TabsContent value="data" className="space-y-6">
