@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { SectionCard, MetricCard } from '@/components/ui/section-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -123,76 +124,54 @@ export function ImportHistorySection() {
     <div className="space-y-6">
       {/* Statistics Cards */}
       <div className="grid gap-4 md:grid-cols-4">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Imports</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {statsLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold">{stats?.totalImports || 0}</div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Successful</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {statsLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold text-green-600">{stats?.successfulImports || 0}</div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Records Imported</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {statsLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold">{stats?.totalRecordsImported.toLocaleString() || 0}</div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Last 24 Hours</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {statsLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : (
-              <div className="text-2xl font-bold">{stats?.last24Hours || 0}</div>
-            )}
-          </CardContent>
-        </Card>
+        {statsLoading ? (
+          <>    
+            {[1, 2, 3, 4].map((i) => (
+              <Card key={i}>
+                <CardContent className="pt-6">
+                  <Skeleton className="h-8 w-16" />
+                </CardContent>
+              </Card>
+            ))}
+          </>
+        ) : (
+          <>
+            <MetricCard
+              title="Total Imports"
+              value={stats?.totalImports || 0}
+              icon={FileSpreadsheet}
+              iconColor="blue"
+            />
+            <MetricCard
+              title="Successful"
+              value={stats?.successfulImports || 0}
+              icon={CheckCircle2}
+              iconColor="green"
+            />
+            <MetricCard
+              title="Records Imported"
+              value={stats?.totalRecordsImported || 0}
+              icon={Users}
+              iconColor="purple"
+            />
+            <MetricCard
+              title="Last 24 Hours"
+              value={stats?.last24Hours || 0}
+              icon={History}
+              iconColor="amber"
+            />
+          </>
+        )}
       </div>
 
       {/* Import History Table */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <History className="h-5 w-5" />
-                Import History
-              </CardTitle>
-              <CardDescription>
-                View all data import operations with detailed results
-              </CardDescription>
-            </div>
-          </div>
-
-          {/* Filters */}
-          <div className="flex gap-2 pt-4">
+      <SectionCard
+        title="Import History"
+        icon={History}
+        iconColor="amber"
+        description="View all data import operations with detailed results"
+        action={
+          <div className="flex gap-2">
             <Select
               value={importTypeFilter || 'all'}
               onValueChange={(value) => {
@@ -228,8 +207,8 @@ export function ImportHistorySection() {
               </SelectContent>
             </Select>
           </div>
-        </CardHeader>
-        <CardContent>
+        }
+      >
           {historyLoading ? (
             <div className="space-y-3">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -343,8 +322,7 @@ export function ImportHistorySection() {
               )}
             </>
           )}
-        </CardContent>
-      </Card>
+      </SectionCard>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>

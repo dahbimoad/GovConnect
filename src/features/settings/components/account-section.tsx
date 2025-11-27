@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { SectionCard } from '@/components/ui/section-card';
 import { UserButton } from '@clerk/nextjs';
 import { Button } from '@/components/ui/button';
 import { User, Mail, Calendar, Shield, Key } from 'lucide-react';
@@ -17,17 +17,13 @@ interface AccountSectionProps {
 
 export function AccountSection({ user }: AccountSectionProps) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <User className="h-5 w-5" />
-          Account Information
-        </CardTitle>
-        <CardDescription>
-          Your profile details and quick access to account settings
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <SectionCard
+      title="Account Information"
+      icon={User}
+      iconColor="blue"
+      description="Your profile details and quick access to account settings"
+    >
+      <div className="space-y-6">
         <div className="flex items-start gap-4">
           <div className="mt-1">
             <UserButton
@@ -95,7 +91,7 @@ export function AccountSection({ user }: AccountSectionProps) {
             These buttons open your account menu for password changes, 2FA setup, and more security options.
           </p>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </SectionCard>
   );
 }

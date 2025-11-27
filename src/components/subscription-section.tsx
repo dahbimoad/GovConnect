@@ -1,8 +1,9 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { UserTierBadge } from '@/features/admin/users/components/user-tier-badge';
+import { SectionCard } from '@/components/ui/section-card';
 import { UpgradeModal } from '@/components/upgrade-modal';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -129,20 +130,15 @@ export function SubscriptionSection({
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Zap className="h-5 w-5" />
-                Your Plan
-              </CardTitle>
-              <CardDescription>Manage your subscription and benefits</CardDescription>
-            </div>
-            <UserTierBadge tier={currentTier} />
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
+      <SectionCard
+        title="Your Plan"
+        icon={Zap}
+        iconColor="amber"
+        description="Manage your subscription and benefits"
+        action={<UserTierBadge tier={currentTier} />}
+      >
+        <Card className="border-0 shadow-none">
+          <CardContent className="space-y-6 p-0">
           {/* Current Usage */}
           <div className="space-y-3">
             <div className="flex items-center justify-between text-sm">
@@ -235,8 +231,9 @@ export function SubscriptionSection({
               </ul>
             </div>
           )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </SectionCard>
 
       <UpgradeModal
         isOpen={showUpgradeModal}

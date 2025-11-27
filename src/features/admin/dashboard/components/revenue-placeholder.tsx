@@ -1,27 +1,17 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { DollarSign, TrendingUp, CreditCard, Wallet } from 'lucide-react';
 
 export function RevenuePlaceholder() {
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>Revenue Analytics</CardTitle>
-              <CardDescription>Track revenue, subscriptions, and payment metrics</CardDescription>
-            </div>
-          </div>
-          <Badge variant="secondary" className="bg-amber-500/10 text-amber-600 dark:text-amber-400">
-            Coming Soon
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent>
+    <>
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm text-muted-foreground">Track revenue, subscriptions, and payment metrics</p>
+        <Badge variant="secondary" className="bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20">
+          Coming Soon
+        </Badge>
+      </div>
         <div className="grid gap-6 md:grid-cols-2">
           {/* Revenue Metrics Grid */}
           <div className="space-y-4">
@@ -103,8 +93,7 @@ export function RevenuePlaceholder() {
             </li>
           </ul>
         </div>
-      </CardContent>
-    </Card>
+    </>
   );
 }
 

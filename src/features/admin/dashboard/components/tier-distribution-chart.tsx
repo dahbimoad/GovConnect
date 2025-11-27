@@ -1,9 +1,8 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import dynamic from 'next/dynamic';
 import type { ApexOptions } from 'apexcharts';
-import { Zap, Rocket, Crown, PieChart } from 'lucide-react';
+import { Zap, Rocket, Crown } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
@@ -75,60 +74,50 @@ export function TierDistributionChart({ data }: TierDistributionChartProps) {
   const series = [data.FREE, data.PRO, data.ENTERPRISE];
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <PieChart className="h-5 w-5 text-primary" />
-          <div>
-            <CardTitle>Tier Distribution</CardTitle>
-            <CardDescription>User breakdown by subscription tier</CardDescription>
-          </div>
+    <>
+      <p className="text-sm text-muted-foreground mb-4">User breakdown by subscription tier</p>
+      <div className="flex flex-col items-center gap-6">
+        <div className="-ml-2">
+          <Chart options={options} series={series} type="donut" height={240} width={240} />
         </div>
-      </CardHeader>
-      <CardContent>
-        <div className="flex flex-col items-center gap-6">
-          <div className="-ml-2">
-            <Chart options={options} series={series} type="donut" height={240} width={240} />
+        
+        {/* Legend */}
+        <div className="grid grid-cols-3 gap-6 w-full">
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex items-center gap-2">
+              <Zap className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium">Free</span>
+            </div>
+            <div className="text-2xl font-bold">{data.FREE}</div>
+            <div className="text-xs text-muted-foreground">
+              {total > 0 ? Math.round((data.FREE / total) * 100) : 0}%
+            </div>
           </div>
           
-          {/* Legend */}
-          <div className="grid grid-cols-3 gap-6 w-full">
-            <div className="flex flex-col items-center gap-2">
-              <div className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">Free</span>
-              </div>
-              <div className="text-2xl font-bold">{data.FREE}</div>
-              <div className="text-xs text-muted-foreground">
-                {total > 0 ? Math.round((data.FREE / total) * 100) : 0}%
-              </div>
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex items-center gap-2">
+              <Rocket className="h-4 w-4 text-purple-600" />
+              <span className="text-sm font-medium">Pro</span>
             </div>
-            
-            <div className="flex flex-col items-center gap-2">
-              <div className="flex items-center gap-2">
-                <Rocket className="h-4 w-4 text-purple-600" />
-                <span className="text-sm font-medium">Pro</span>
-              </div>
-              <div className="text-2xl font-bold">{data.PRO}</div>
-              <div className="text-xs text-muted-foreground">
-                {total > 0 ? Math.round((data.PRO / total) * 100) : 0}%
-              </div>
+            <div className="text-2xl font-bold">{data.PRO}</div>
+            <div className="text-xs text-muted-foreground">
+              {total > 0 ? Math.round((data.PRO / total) * 100) : 0}%
             </div>
-            
-            <div className="flex flex-col items-center gap-2">
-              <div className="flex items-center gap-2">
-                <Crown className="h-4 w-4 text-amber-600" />
-                <span className="text-sm font-medium">Enterprise</span>
-              </div>
-              <div className="text-2xl font-bold">{data.ENTERPRISE}</div>
-              <div className="text-xs text-muted-foreground">
-                {total > 0 ? Math.round((data.ENTERPRISE / total) * 100) : 0}%
-              </div>
+          </div>
+          
+          <div className="flex flex-col items-center gap-2">
+            <div className="flex items-center gap-2">
+              <Crown className="h-4 w-4 text-amber-600" />
+              <span className="text-sm font-medium">Enterprise</span>
+            </div>
+            <div className="text-2xl font-bold">{data.ENTERPRISE}</div>
+            <div className="text-xs text-muted-foreground">
+              {total > 0 ? Math.round((data.ENTERPRISE / total) * 100) : 0}%
             </div>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </>
   );
 }
 

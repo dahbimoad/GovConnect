@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { SectionCard } from '@/components/ui/section-card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -213,17 +214,13 @@ export function DataManagementSection() {
   return (
     <div className="space-y-6">
       {/* Export Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Download className="h-5 w-5" />
-            Export Data
-          </CardTitle>
-          <CardDescription>
-            Download system data as CSV files for backup or analysis
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <SectionCard
+        title="Export Data"
+        icon={Download}
+        iconColor="blue"
+        description="Download system data as CSV files for backup or analysis"
+      >
+        <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-3">
             {/* Export Agencies */}
             <div className="flex flex-col rounded-lg border p-4">
@@ -455,21 +452,17 @@ export function DataManagementSection() {
               </Button>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
 
       {/* Import Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Upload className="h-5 w-5" />
-            Import Data
-          </CardTitle>
-          <CardDescription>
-            Upload CSV files to bulk add contacts or agencies (Max {(IMPORT_CONFIG.MAX_FILE_SIZE / (1024 * 1024)).toFixed(0)}MB per file)
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <SectionCard
+        title="Import Data"
+        icon={Upload}
+        iconColor="green"
+        description={`Upload CSV files to bulk add contacts or agencies (Max ${(IMPORT_CONFIG.MAX_FILE_SIZE / (1024 * 1024)).toFixed(0)}MB per file)`}
+      >
+        <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             {/* Import Contacts */}
             <div className="flex flex-col gap-3 rounded-lg border p-4">
@@ -609,8 +602,8 @@ export function DataManagementSection() {
               </div>
             </Alert>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </SectionCard>
     </div>
   );
 }

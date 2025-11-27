@@ -1,14 +1,15 @@
 import { requireDbUser } from '@/lib/auth/user';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Building2, Users, Unlock, Clock, ArrowRight } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Building2, Users, Unlock, Clock, ArrowRight, Zap, Rocket, Crown } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { UserRole, UserTier } from '@/lib/types/user.type';
 import { getDashboardStats } from '@/features/dashboard/actions/dashboard';
 import { TIER_LIMITS } from '@/lib/config/env';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
+import { MetricCard, SectionCard } from '@/components/ui/section-card';
 
 export default async function DashboardPage() {
     const user = await requireDbUser();
@@ -23,20 +24,23 @@ export default async function DashboardPage() {
     // Calculate tier config from environment variables
     const tierConfig = {
         [UserTier.FREE]: { 
-            icon: '⚡', 
-            color: 'text-blue-500', 
+            icon: Zap,
+            iconColor: 'blue' as const,
+            badgeColor: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
             limit: `${TIER_LIMITS.FREE}/day`,
             value: TIER_LIMITS.FREE
         },
         [UserTier.PRO]: { 
-            icon: '🚀', 
-            color: 'text-purple-500', 
+            icon: Rocket,
+            iconColor: 'purple' as const,
+            badgeColor: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
             limit: `${TIER_LIMITS.PRO}/day`,
             value: TIER_LIMITS.PRO
         },
         [UserTier.ENTERPRISE]: { 
-            icon: '👑', 
-            color: 'text-amber-500', 
+            icon: Crown,
+            iconColor: 'amber' as const,
+            badgeColor: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
             limit: `${TIER_LIMITS.ENTERPRISE}/day`,
             value: TIER_LIMITS.ENTERPRISE
         },
@@ -55,91 +59,60 @@ export default async function DashboardPage() {
         return 'bg-green-500';
     };
 
+    const TierIcon = currentTierConfig.icon;
+
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user.firstName || 'User'}!</h1>
-                <p className="text-muted-foreground mt-2">
-                    Your government contact directory dashboard
-                </p>
+            {/* Welcome Header */}
+            <div className="flex items-center justify-between">
+                <div>
+                    <h1 className="text-3xl font-bold tracking-tight">Welcome back, {user.firstName || 'User'}! 👋</h1>
+                    <p className="text-muted-foreground mt-1">
+                        Your government contact directory dashboard
+                    </p>
+                </div>
             </div>
 
             {/* Stats Cards */}
             <div className="grid gap-4 md:grid-cols-4">
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Your Tier</CardTitle>
-                        <span className="text-2xl">{currentTierConfig.icon}</span>
-                    </CardHeader>
-                    <CardContent>
-                        <div className={`text-2xl font-bold ${currentTierConfig.color}`}>
-                            {user.tier}
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                            {currentTierConfig.limit}
-                        </p>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Unlocks Today</CardTitle>
-                        <Unlock className="size-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">
-                            {stats.unlockedToday}
-                            {user.tier !== UserTier.ENTERPRISE && (
-                                <span className="text-muted-foreground text-base font-normal">
-                                    /{stats.tierLimit}
-                                </span>
-                            )}
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                            {stats.remainingUnlocks === 0 
-                                ? 'Daily limit reached' 
-                                : `${stats.remainingUnlocks} remaining`}
-                        </p>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Agencies</CardTitle>
-                        <Building2 className="size-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{stats.totalAgencies}</div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                            Government agencies
-                        </p>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Contacts</CardTitle>
-                        <Users className="size-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{stats.totalContacts}</div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                            Available to unlock
-                        </p>
-                    </CardContent>
-                </Card>
+                <MetricCard
+                    title="Your Tier"
+                    value={user.tier.charAt(0) + user.tier.slice(1).toLowerCase()}
+                    description={currentTierConfig.limit}
+                    icon={TierIcon}
+                    iconColor={currentTierConfig.iconColor}
+                />
+                <MetricCard
+                    title="Unlocks Today"
+                    value={user.tier !== UserTier.ENTERPRISE ? `${stats.unlockedToday}/${stats.tierLimit}` : stats.unlockedToday}
+                    description={stats.remainingUnlocks === 0 ? 'Daily limit reached' : `${stats.remainingUnlocks} remaining`}
+                    icon={Unlock}
+                    iconColor="green"
+                />
+                <MetricCard
+                    title="Agencies"
+                    value={stats.totalAgencies}
+                    description="Government agencies"
+                    icon={Building2}
+                    iconColor="purple"
+                />
+                <MetricCard
+                    title="Contacts"
+                    value={stats.totalContacts}
+                    description="Available to unlock"
+                    icon={Users}
+                    iconColor="amber"
+                />
             </div>
 
             {/* Usage Meter */}
             {user.tier !== UserTier.ENTERPRISE && (
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Daily Usage</CardTitle>
-                        <CardDescription>
-                            Track your daily unlock usage and plan upgrades
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
+                <SectionCard
+                    title="Daily Usage"
+                    icon={Unlock}
+                    iconColor="blue"
+                    description="Track your daily unlock usage and plan upgrades"
+                >
                         <div className="space-y-2">
                             <div className="flex items-center justify-between text-sm">
                                 <span className="text-muted-foreground">Progress</span>
@@ -163,23 +136,15 @@ export default async function DashboardPage() {
                                 </div>
                             )}
                         </div>
-                    </CardContent>
-                </Card>
-            )}
-
-            <div className="grid gap-4 md:grid-cols-2">
+                </SectionCard>
+            )}            <div className="grid gap-4 md:grid-cols-2">
                 {/* Recent Activity */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Clock className="size-4" />
-                            Recent Unlocks
-                        </CardTitle>
-                        <CardDescription>
-                            Your latest contact unlocks today
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
+                <SectionCard
+                    title="Recent Unlocks"
+                    icon={Clock}
+                    iconColor="indigo"
+                    description="Your latest contact unlocks today"
+                >
                         {stats.recentUnlocks.length === 0 ? (
                             <div className="text-center py-8 text-muted-foreground text-sm">
                                 No unlocks yet today. Start by browsing contacts!
@@ -202,18 +167,16 @@ export default async function DashboardPage() {
                                 ))}
                             </div>
                         )}
-                    </CardContent>
-                </Card>
+                </SectionCard>
 
                 {/* Quick Actions */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Quick Actions</CardTitle>
-                        <CardDescription>
-                            Get started with GovConnect
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
+                <SectionCard
+                    title="Quick Actions"
+                    icon={ArrowRight}
+                    iconColor="violet"
+                    description="Get started with GovConnect"
+                >
+                    <div className="space-y-3">
                         <Button asChild variant="outline" className="w-full justify-between">
                             <Link href="/agencies">
                                 <span className="flex items-center gap-2">
@@ -227,7 +190,7 @@ export default async function DashboardPage() {
                             <Link href="/contacts">
                                 <span className="flex items-center gap-2">
                                     <Users className="size-4" />
-                                    Unlock Contacts
+                                    Contacts Unlocked
                                 </span>
                                 <ArrowRight className="size-4" />
                             </Link>
@@ -243,8 +206,8 @@ export default async function DashboardPage() {
                                 </Link>
                             </Button>
                         )}
-                    </CardContent>
-                </Card>
+                    </div>
+                </SectionCard>
             </div>
         </div>
     );

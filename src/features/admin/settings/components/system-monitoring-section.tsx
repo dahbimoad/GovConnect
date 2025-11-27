@@ -1,6 +1,7 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { SectionCard } from '@/components/ui/section-card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -20,15 +21,12 @@ export function SystemMonitoringSection() {
 
   if (isLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Activity className="h-5 w-5" />
-            System Overview
-          </CardTitle>
-          <CardDescription>Real-time system statistics and health monitoring</CardDescription>
-        </CardHeader>
-        <CardContent>
+      <SectionCard
+        title="System Overview"
+        icon={Activity}
+        iconColor="violet"
+        description="Real-time system statistics and health monitoring"
+      >
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="space-y-2">
@@ -38,8 +36,7 @@ export function SystemMonitoringSection() {
               </div>
             ))}
           </div>
-        </CardContent>
-      </Card>
+      </SectionCard>
     );
   }
 
@@ -48,22 +45,17 @@ export function SystemMonitoringSection() {
   return (
     <div className="space-y-6">
       {/* System Monitoring - Coming Soon */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Activity className="h-5 w-5 text-primary" />
-                System Monitoring
-              </CardTitle>
-              <CardDescription>Real-time health and performance tracking</CardDescription>
-            </div>
-            <Badge variant="secondary" className="bg-amber-500/10 text-amber-600 dark:text-amber-400">
-              Coming Soon
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent>
+      <SectionCard
+        title="System Monitoring"
+        icon={Activity}
+        iconColor="violet"
+        description="Real-time health and performance tracking"
+        action={
+          <Badge variant="secondary" className="bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            Coming Soon
+          </Badge>
+        }
+      >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 opacity-50">
             <div className="rounded-lg border border-dashed p-4">
               <div className="flex items-center gap-2 mb-2">
@@ -99,19 +91,16 @@ export function SystemMonitoringSection() {
               💡 <strong>Note:</strong> Advanced monitoring features like uptime tracking, performance analytics, and automated backups will be available in a future update.
             </p>
           </div>
-        </CardContent>
-      </Card>
+      </SectionCard>
 
       {/* Quick Stats Reference - Link to Dashboard */}
-      <Card className="border-primary/20">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-primary" />
-            Platform Statistics
-          </CardTitle>
-          <CardDescription>For detailed metrics and analytics, visit the Admin Dashboard</CardDescription>
-        </CardHeader>
-        <CardContent>
+      <SectionCard
+        title="Platform Statistics"
+        icon={TrendingUp}
+        iconColor="blue"
+        description="For detailed metrics and analytics, visit the Admin Dashboard"
+        className="border-primary/20"
+      >
           <div className="flex items-center justify-between p-4 rounded-lg bg-primary/5 border border-primary/20">
             <div className="flex items-center gap-3">
               <div className="rounded-full bg-primary/10 p-3">
@@ -131,8 +120,7 @@ export function SystemMonitoringSection() {
               Go to Dashboard →
             </a>
           </div>
-        </CardContent>
-      </Card>
+      </SectionCard>
     </div>
   );
 }

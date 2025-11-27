@@ -1,12 +1,13 @@
 import { Suspense } from 'react';
 import { requireDbUser } from '@/lib/auth/user';
-import { Card, CardContent } from '@/components/ui/card';
 import { Users2, Unlock, Building2, Zap } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { UserRole } from '@/lib/types/user.type';
 import { UnlockedContactsGrid } from '@/features/contacts/components/unlocked-contacts-grid';
 import { getUnlockedContactsStats } from '@/features/contacts/actions/unlocked-contacts';
 import { Skeleton } from '@/components/ui/skeleton';
+import { MetricCard } from '@/components/ui/section-card';
+import { Card, CardContent } from '@/components/ui/card';
 
 function StatsLoading() {
   return (
@@ -34,47 +35,27 @@ async function UnlockedContactsStats() {
 
   return (
     <div className="grid gap-4 md:grid-cols-3">
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-background">
-        <CardContent className="pt-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Total Unlocked</p>
-              <p className="text-3xl font-bold text-foreground">{stats.totalUnlocked}</p>
-            </div>
-            <div className="rounded-lg bg-primary/10 p-3">
-              <Unlock className="h-6 w-6 text-primary" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="border-green-500/20 bg-gradient-to-br from-green-500/5 to-background">
-        <CardContent className="pt-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Unlocked Today</p>
-              <p className="text-3xl font-bold text-foreground">{stats.unlockedToday}</p>
-            </div>
-            <div className="rounded-lg bg-green-500/10 p-3">
-              <Zap className="h-6 w-6 text-green-600 dark:text-green-400" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="border-blue-500/20 bg-gradient-to-br from-blue-500/5 to-background">
-        <CardContent className="pt-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Agencies</p>
-              <p className="text-3xl font-bold text-foreground">{stats.uniqueAgencies}</p>
-            </div>
-            <div className="rounded-lg bg-blue-500/10 p-3">
-              <Building2 className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <MetricCard
+        title="Total Unlocked"
+        value={stats.totalUnlocked}
+        description="All time unlocks"
+        icon={Unlock}
+        iconColor="blue"
+      />
+      <MetricCard
+        title="Unlocked Today"
+        value={stats.unlockedToday}
+        description="Contacts today"
+        icon={Zap}
+        iconColor="green"
+      />
+      <MetricCard
+        title="Agencies"
+        value={stats.uniqueAgencies}
+        description="Unique agencies"
+        icon={Building2}
+        iconColor="purple"
+      />
     </div>
   );
 }
@@ -89,21 +70,6 @@ export default async function ContactsPage() {
 
   return (
     <div className="space-y-8">
-      {/* Page Header */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-3">
-          <div className="rounded-lg bg-primary/10 p-2.5">
-            <Users2 className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-4xl font-bold tracking-tight">My Contacts</h1>
-            <p className="text-muted-foreground mt-1">
-              View and manage all contacts you&apos;ve unlocked
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Stats Cards */}
       <Suspense fallback={<StatsLoading />}>
         <UnlockedContactsStats />

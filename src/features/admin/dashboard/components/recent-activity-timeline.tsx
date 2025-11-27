@@ -1,10 +1,9 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { formatDistanceToNow } from 'date-fns';
-import { UserPlus, Unlock, Clock } from 'lucide-react';
+import { UserPlus, Unlock } from 'lucide-react';
 
 interface RecentActivityTimelineProps {
   recentUsers: {
@@ -70,18 +69,9 @@ export function RecentActivityTimeline({ recentUsers, recentUnlocks }: RecentAct
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <Clock className="h-5 w-5 text-primary" />
-          <div>
-            <CardTitle>Recent Activity</CardTitle>
-            <CardDescription>Latest platform activity across all users</CardDescription>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-6">
+    <>
+      <p className="text-sm text-muted-foreground mb-4">Latest platform activity across all users</p>
+      <div className="space-y-6">
           {activities.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">
               No recent activity
@@ -137,9 +127,8 @@ export function RecentActivityTimeline({ recentUsers, recentUnlocks }: RecentAct
               </div>
             ))
           )}
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+    </>
   );
 }
 

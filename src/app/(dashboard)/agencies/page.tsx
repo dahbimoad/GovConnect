@@ -15,21 +15,6 @@ export default async function AgenciesPage() {
 
     return (
         <div className="space-y-8">
-            {/* Page Header */}
-            <div className="space-y-2">
-                <div className="flex items-center gap-3">
-                    <div className="rounded-lg bg-primary/10 p-2.5">
-                        <Building2 className="h-6 w-6 text-primary" />
-                    </div>
-                    <div>
-                        <h1 className="text-4xl font-bold tracking-tight">Discover Agencies</h1>
-                        <p className="text-muted-foreground mt-1">
-                            Browse and connect with government agencies across the United States
-                        </p>
-                    </div>
-                </div>
-            </div>
-
             {/* Agencies Grid */}
             <Suspense
                 fallback={

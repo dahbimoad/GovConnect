@@ -38,19 +38,6 @@ export default async function SettingsPage() {
 
     return (
         <div className="space-y-6">
-            {/* Page Header */}
-            <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-                    <SettingsIcon className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-                    <p className="text-muted-foreground">
-                        Manage your account, subscription, and preferences
-                    </p>
-                </div>
-            </div>
-
             {/* Tabbed Settings */}
             <Suspense fallback={<SettingsLoadingSkeleton />}>
                 <SettingsTabs user={user} usage={usage} />

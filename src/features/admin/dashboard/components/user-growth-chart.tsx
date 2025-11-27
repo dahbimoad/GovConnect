@@ -1,9 +1,8 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import dynamic from 'next/dynamic';
 import type { ApexOptions } from 'apexcharts';
-import { TrendingUp, Users } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
@@ -101,28 +100,18 @@ export function UserGrowthChart({ data, newUsersThisMonth }: UserGrowthChartProp
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>User Growth</CardTitle>
-              <CardDescription>New user registrations over the last 6 months</CardDescription>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 text-green-600 dark:text-green-400">
-            <TrendingUp className="h-4 w-4" />
-            <span className="text-sm font-medium">+{newUsersThisMonth} this month</span>
-          </div>
+    <>
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm text-muted-foreground">New user registrations over the last 6 months</p>
+        <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-lg">
+          <TrendingUp className="h-4 w-4" />
+          <span className="text-sm font-semibold">+{newUsersThisMonth} this month</span>
         </div>
-      </CardHeader>
-      <CardContent>
-        <div className="-ml-4">
-          <Chart options={options} series={series} type="area" height={280} />
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+      <div className="-ml-4">
+        <Chart options={options} series={series} type="area" height={280} />
+      </div>
+    </>
   );
 }
 

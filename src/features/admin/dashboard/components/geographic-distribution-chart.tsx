@@ -1,9 +1,8 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import dynamic from 'next/dynamic';
 import type { ApexOptions } from 'apexcharts';
-import { MapPin, Building2, Contact } from 'lucide-react';
+import { Building2, Contact } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
@@ -125,29 +124,20 @@ export function GeographicDistributionChart({ data }: GeographicDistributionChar
   const totalContacts = data.reduce((sum, d) => sum + d.contactCount, 0);
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <MapPin className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>Geographic Distribution</CardTitle>
-              <CardDescription>Top 10 states with most agencies and contacts</CardDescription>
-            </div>
+    <>
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm text-muted-foreground">Top 10 states with most agencies and contacts</p>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 bg-primary/10 px-3 py-1.5 rounded-lg">
+            <Building2 className="h-4 w-4 text-primary" />
+            <span className="text-sm font-semibold">{totalAgencies} Agencies</span>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">{totalAgencies} Agencies</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Contact className="h-4 w-4 text-green-600" />
-              <span className="text-sm font-medium">{totalContacts.toLocaleString()} Contacts</span>
-            </div>
+          <div className="flex items-center gap-2 bg-emerald-500/10 px-3 py-1.5 rounded-lg">
+            <Contact className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <span className="text-sm font-semibold">{totalContacts.toLocaleString()} Contacts</span>
           </div>
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
         {data.length === 0 ? (
           <div className="flex items-center justify-center py-12 text-muted-foreground text-sm">
             No geographic data available
@@ -157,8 +147,7 @@ export function GeographicDistributionChart({ data }: GeographicDistributionChar
             <Chart options={options} series={series} type="bar" height={320} />
           </div>
         )}
-      </CardContent>
-    </Card>
+    </>
   );
 }
 
