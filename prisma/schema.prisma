@@ -131,6 +131,7 @@ model Contact {
   agency          Agency         @relation(fields: [agencyId], references: [id], onDelete: Cascade)
   unlocks         ContactUnlock[]
   
+  @@unique([email, agencyId])
   @@index([agencyId])
   @@index([email])
   @@index([lastName])
