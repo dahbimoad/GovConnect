@@ -83,12 +83,15 @@ export function UnlockedContactsGrid() {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" aria-hidden="true" />
             <Input
               placeholder="Search your unlocked contacts..."
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="pl-10 h-11"
+              aria-label="Search unlocked contacts"
+              role="searchbox"
+              type="search"
             />
             {search && (
               <Button

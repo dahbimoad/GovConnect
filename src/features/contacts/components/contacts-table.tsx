@@ -95,12 +95,15 @@ export function ContactsTable() {
     <div className="space-y-4">
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <Input
           placeholder="Search by name, title, email, or department..."
           value={search}
           onChange={(e) => handleSearchChange(e.target.value)}
           className="pl-10"
+          aria-label="Search contacts by name, title, email, or department"
+          role="searchbox"
+          type="search"
         />
       </div>
 

@@ -7,6 +7,7 @@ import { requireDbUser } from '@/lib/auth/user';
 import { UserRole, UserStatus } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
+import { handleServerError, handleClerkError } from '@/lib/helpers/error-handler';
 import type {
     GetUsersParams,
     GetUsersResponse,
@@ -95,8 +96,7 @@ export async function getUsers(
             totalPages,
         });
     } catch (error) {
-        console.error('Error fetching users:', error);
-        return createErrorResponse('Failed to fetch users');
+        return handleServerError(error, 'Failed to fetch users');
     }
 }
 
@@ -205,16 +205,7 @@ export async function createUser(
 
         return createSuccessResponse(dbUser as UserListItem);
     } catch (error: unknown) {
-        console.error('Error creating user:', error);
-        const err = error as { clerkError?: boolean; errors?: Array<{ message?: string; longMessage?: string }> };
-        
-        // Handle Clerk errors
-        if (err.clerkError) {
-            const errorMessage = err.errors?.[0]?.message || err.errors?.[0]?.longMessage || 'Failed to send invitation';
-            return createErrorResponse(errorMessage);
-        }
-
-        return createErrorResponse('Failed to create user');
+        return handleClerkError(error);
     }
 }
 
@@ -248,8 +239,7 @@ export async function updateUserRole(
 
         return createSuccessResponse(updatedUser as UserListItem);
     } catch (error) {
-        console.error('Error updating user role:', error);
-        return createErrorResponse('Failed to update user role');
+        return handleServerError(error, 'Failed to update user role');
     }
 }
 
@@ -278,8 +268,7 @@ export async function updateUserTier(
 
         return createSuccessResponse(updatedUser as UserListItem);
     } catch (error) {
-        console.error('Error updating user tier:', error);
-        return createErrorResponse('Failed to update user tier');
+        return handleServerError(error, 'Failed to update user tier');
     }
 }
 
@@ -325,8 +314,7 @@ export async function suspendUser(
 
         return createSuccessResponse(updatedUser as UserListItem);
     } catch (error) {
-        console.error('Error suspending user:', error);
-        return createErrorResponse('Failed to suspend user');
+        return handleClerkError(error);
     }
 }
 
@@ -367,8 +355,7 @@ export async function unsuspendUser(
 
         return createSuccessResponse(updatedUser as UserListItem);
     } catch (error) {
-        console.error('Error unsuspending user:', error);
-        return createErrorResponse('Failed to unsuspend user');
+        return handleClerkError(error);
     }
 }
 
@@ -427,7 +414,6 @@ export async function deleteUser(userId: string): Promise<ActionsResponse<void>>
 
         return createSuccessResponse(undefined);
     } catch (error) {
-        console.error('Error deleting user:', error);
-        return createErrorResponse('Failed to delete user');
+        return handleClerkError(error);
     }
 }

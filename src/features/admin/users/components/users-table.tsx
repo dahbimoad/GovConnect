@@ -73,17 +73,20 @@ export function UsersTable() {
             {/* Filters and Actions */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                     <Input
                         placeholder="Search by email or name..."
                         value={search}
                         onChange={(e) => handleSearchChange(e.target.value)}
                         className="pl-10"
+                        aria-label="Search users by email or name"
+                        role="searchbox"
+                        type="search"
                     />
                 </div>
                 <div className="flex gap-2">
                     <Select value={roleFilter} onValueChange={handleRoleFilterChange}>
-                        <SelectTrigger className="w-[130px]">
+                        <SelectTrigger className="w-[130px]" aria-label="Filter by user role">
                             <SelectValue placeholder="Role" />
                         </SelectTrigger>
                         <SelectContent>
@@ -93,7 +96,7 @@ export function UsersTable() {
                         </SelectContent>
                     </Select>
                     <Select value={tierFilter} onValueChange={handleTierFilterChange}>
-                        <SelectTrigger className="w-[130px]">
+                        <SelectTrigger className="w-[130px]" aria-label="Filter by subscription tier">
                             <SelectValue placeholder="Tier" />
                         </SelectTrigger>
                         <SelectContent>
@@ -104,7 +107,7 @@ export function UsersTable() {
                         </SelectContent>
                     </Select>
                     <Select value={statusFilter} onValueChange={handleStatusFilterChange}>
-                        <SelectTrigger className="w-[130px]">
+                        <SelectTrigger className="w-[130px]" aria-label="Filter by user status">
                             <SelectValue placeholder="Status" />
                         </SelectTrigger>
                         <SelectContent>
