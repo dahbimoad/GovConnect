@@ -251,21 +251,23 @@ export function SubscriptionSection({
               <AlertTriangle className="h-5 w-5 text-destructive" />
               Cancel Subscription
             </AlertDialogTitle>
-            <AlertDialogDescription className="space-y-3 pt-2">
-              <p>
-                Are you sure you want to cancel your <strong>Enterprise</strong> subscription?
-              </p>
-              <div className="rounded-lg border bg-muted/50 p-3 space-y-2">
-                <p className="text-sm font-medium text-foreground">You will lose access to:</p>
-                <ul className="text-sm space-y-1 text-muted-foreground">
-                  <li>• Unlimited contact unlocks</li>
-                  <li>• Priority support</li>
-                  <li>• Bulk export capabilities</li>
-                </ul>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3 pt-2">
+                <p>
+                  Are you sure you want to cancel your <strong>Enterprise</strong> subscription?
+                </p>
+                <div className="rounded-lg border bg-muted/50 p-3 space-y-2">
+                  <p className="text-sm font-medium text-foreground">You will lose access to:</p>
+                  <ul className="text-sm space-y-1 text-muted-foreground">
+                    <li>• Unlimited contact unlocks</li>
+                    <li>• Priority support</li>
+                    <li>• Bulk export capabilities</li>
+                  </ul>
+                </div>
+                <p className="text-sm">
+                  Your account will be immediately downgraded to the <strong>Free tier</strong> with {TIER_LIMITS.FREE} unlocks per day.
+                </p>
               </div>
-              <p className="text-sm">
-                Your account will be immediately downgraded to the <strong>Free tier</strong> with {TIER_LIMITS.FREE} unlocks per day.
-              </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
