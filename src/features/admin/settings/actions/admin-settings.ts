@@ -86,29 +86,25 @@ export async function exportAgencies(filters?: {
       },
     });
 
-    // Build CSV
+    // Build CSV - Format matches import template
     const headers = [
-      'ID',
-      'Name',
-      'State',
-      'State Code',
-      'Type',
-      'County',
-      'Population',
-      'Total Contacts',
-      'Created At',
+      'name',
+      'state',
+      'stateCode',
+      'type',
+      'county',
+      'population',
+      'website',
     ];
 
     const rows = agencies.map((agency) => [
-      agency.id,
       agency.name,
       agency.state,
       agency.stateCode || '',
       agency.type,
       agency.county || '',
       agency.population?.toString() || '',
-      agency._count.contacts.toString(),
-      format(agency.createdAt, 'yyyy-MM-dd HH:mm:ss'),
+      agency.website || '',
     ]);
 
     const csv = [
@@ -164,24 +160,20 @@ export async function exportContacts(filters?: {
       },
     });
 
-    // Build CSV
+    // Build CSV - Format matches import template
     const headers = [
-      'ID',
-      'First Name',
-      'Last Name',
-      'Email',
-      'Phone',
-      'Title',
-      'Department',
-      'Email Type',
-      'Agency Name',
-      'Agency State',
-      'Agency Type',
-      'Created At',
+      'firstName',
+      'lastName',
+      'email',
+      'phone',
+      'title',
+      'department',
+      'emailType',
+      'contactFormUrl',
+      'agencyId',
     ];
 
     const rows = contacts.map((contact) => [
-      contact.id,
       contact.firstName,
       contact.lastName,
       contact.email,
@@ -189,10 +181,8 @@ export async function exportContacts(filters?: {
       contact.title || '',
       contact.department || '',
       contact.emailType || '',
-      contact.agency.name,
-      contact.agency.state,
-      contact.agency.type,
-      format(contact.createdAt, 'yyyy-MM-dd HH:mm:ss'),
+      contact.contactFormUrl || '',
+      contact.agencyId,
     ]);
 
     const csv = [
@@ -293,13 +283,19 @@ export async function exportUsers(filters?: {
  * Import contacts from CSV with validation and transactions
  * Expected format: firstName,lastName,email,phone,title,department,emailType,agencyId
  */
-export async function importContacts(csvData: string): Promise<
+export async function importContacts(
+  csvData: string,
+  fileName?: string,
+  fileSize?: number
+): Promise<
   ActionsResponse<{
     imported: number;
     skipped: number;
     errors: string[];
   }>
 > {
+  const startTime = Date.now();
+  
   try {
     const admin = await requireDbUser();
 
@@ -411,17 +407,68 @@ export async function importContacts(csvData: string): Promise<
         );
         imported = validatedRows.length;
       } catch (error) {
+        const duration = Date.now() - startTime;
+        await saveImportHistory({
+          userId: admin.id,
+          importType: 'CONTACTS',
+          status: 'FAILED',
+          fileName,
+          fileSize,
+          totalRows: records.length,
+          imported: 0,
+          skipped: records.length,
+          errors: [(error instanceof Error ? error.message : 'Transaction failed')],
+          duration,
+        });
         return createErrorResponse('Transaction failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
       }
     }
 
+    // Calculate final status and duration
+    const duration = Date.now() - startTime;
+    const status = imported === records.length ? 'SUCCESS' : imported > 0 ? 'PARTIAL' : 'FAILED';
+
+    // Save to import history
+    await saveImportHistory({
+      userId: admin.id,
+      importType: 'CONTACTS',
+      status,
+      fileName,
+      fileSize,
+      totalRows: records.length,
+      imported,
+      skipped,
+      errors: errors.slice(0, 50), // Store up to 50 errors
+      duration,
+    });
+
     return createSuccessResponse({
       imported,
       skipped,
-      errors: errors.slice(0, 20), // Show first 20 errors
+      errors: errors.slice(0, 20), // Show first 20 errors to user
     });
   } catch (error) {
     console.error('Error importing contacts:', error);
+    
+    // Try to save error to history
+    try {
+      const admin = await requireDbUser();
+      await saveImportHistory({
+        userId: admin.id,
+        importType: 'CONTACTS',
+        status: 'FAILED',
+        fileName,
+        fileSize,
+        totalRows: 0,
+        imported: 0,
+        skipped: 0,
+        errors: [(error instanceof Error ? error.message : 'Unknown error')],
+        duration: Date.now() - startTime,
+      });
+    } catch (historyError) {
+      console.error('Failed to save import history:', historyError);
+    }
+    
     return createErrorResponse('Failed to import contacts');
   }
 }
@@ -430,13 +477,19 @@ export async function importContacts(csvData: string): Promise<
  * Import agencies from CSV with validation and transactions
  * Expected format: name,state,stateCode,type,county,population
  */
-export async function importAgencies(csvData: string): Promise<
+export async function importAgencies(
+  csvData: string,
+  fileName?: string,
+  fileSize?: number
+): Promise<
   ActionsResponse<{
     imported: number;
     skipped: number;
     errors: string[];
   }>
 > {
+  const startTime = Date.now();
+  
   try {
     const admin = await requireDbUser();
 
@@ -534,17 +587,104 @@ export async function importAgencies(csvData: string): Promise<
         );
         imported = validatedRows.length;
       } catch (error) {
+        const duration = Date.now() - startTime;
+        await saveImportHistory({
+          userId: admin.id,
+          importType: 'AGENCIES',
+          status: 'FAILED',
+          fileName,
+          fileSize,
+          totalRows: records.length,
+          imported: 0,
+          skipped: records.length,
+          errors: [(error instanceof Error ? error.message : 'Transaction failed')],
+          duration,
+        });
         return createErrorResponse('Transaction failed: ' + (error instanceof Error ? error.message : 'Unknown error'));
       }
     }
 
+    // Calculate final status and duration
+    const duration = Date.now() - startTime;
+    const status = imported === records.length ? 'SUCCESS' : imported > 0 ? 'PARTIAL' : 'FAILED';
+
+    // Save to import history
+    await saveImportHistory({
+      userId: admin.id,
+      importType: 'AGENCIES',
+      status,
+      fileName,
+      fileSize,
+      totalRows: records.length,
+      imported,
+      skipped,
+      errors: errors.slice(0, 50),
+      duration,
+    });
+
     return createSuccessResponse({
       imported,
       skipped,
-      errors: errors.slice(0, 20), // Show first 20 errors
+      errors: errors.slice(0, 20), // Show first 20 errors to user
     });
   } catch (error) {
     console.error('Error importing agencies:', error);
+    
+    // Try to save error to history
+    try {
+      const admin = await requireDbUser();
+      await saveImportHistory({
+        userId: admin.id,
+        importType: 'AGENCIES',
+        status: 'FAILED',
+        fileName,
+        fileSize,
+        totalRows: 0,
+        imported: 0,
+        skipped: 0,
+        errors: [(error instanceof Error ? error.message : 'Unknown error')],
+        duration: Date.now() - startTime,
+      });
+    } catch (historyError) {
+      console.error('Failed to save import history:', historyError);
+    }
+    
     return createErrorResponse('Failed to import agencies');
+  }
+}
+
+/**
+ * Helper function to save import history
+ */
+async function saveImportHistory(data: {
+  userId: string;
+  importType: 'CONTACTS' | 'AGENCIES';
+  status: 'SUCCESS' | 'PARTIAL' | 'FAILED';
+  fileName?: string;
+  fileSize?: number;
+  totalRows: number;
+  imported: number;
+  skipped: number;
+  errors: string[];
+  duration: number;
+}) {
+  try {
+    await prisma.importHistory.create({
+      data: {
+        userId: data.userId,
+        importType: data.importType,
+        status: data.status,
+        fileName: data.fileName || null,
+        fileSize: data.fileSize || null,
+        totalRows: data.totalRows,
+        imported: data.imported,
+        skipped: data.skipped,
+        errors: data.errors,
+        duration: data.duration,
+      },
+    });
+  } catch (error) {
+    console.error('Failed to save import history:', error);
+    // Don't throw - we don't want to fail the import because history failed
   }
 }

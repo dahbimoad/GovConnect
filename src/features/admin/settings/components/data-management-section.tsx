@@ -180,9 +180,9 @@ export function DataManagementSection() {
 
       let response;
       if (type === 'contacts') {
-        response = await importContacts(csvData);
+        response = await importContacts(csvData, file.name, file.size);
       } else {
-        response = await importAgencies(csvData);
+        response = await importAgencies(csvData, file.name, file.size);
       }
 
       if (response.status === 'ERROR') {
