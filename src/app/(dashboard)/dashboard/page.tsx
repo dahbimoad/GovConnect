@@ -1,25 +1,43 @@
-import { requireDbUser } from '@/lib/auth/user';
+'use client';
+
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Building2, Users, Unlock, Clock, ArrowRight, Zap, Rocket, Crown } from 'lucide-react';
-import { redirect } from 'next/navigation';
 import { UserRole, UserTier } from '@/lib/types/user.type';
-import { getDashboardStats } from '@/features/dashboard/actions/dashboard';
 import { TIER_LIMITS } from '@/lib/config/env';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 import { MetricCard, SectionCard } from '@/components/ui/section-card';
+import { UpgradeModal } from '@/components/upgrade-modal';
+import { upgradeUserTier } from '@/features/usage/actions/usage';
+import { useDbUser } from '@/hooks/use-db-user';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { getDashboardStats } from '@/features/dashboard/actions/dashboard';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 
-export default async function DashboardPage() {
-    const user = await requireDbUser();
+export default function DashboardPage() {
+    const router = useRouter();
+    const { data: user } = useDbUser();
+    const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+    const queryClient = useQueryClient();
+
+    const { data: stats } = useQuery({
+        queryKey: ['dashboard-stats'],
+        queryFn: getDashboardStats,
+    });
+
+    if (!user || !stats) {
+        return <div>Loading...</div>;
+    }
 
     // Redirect admins to their dashboard
     if (user.role === UserRole.ADMIN) {
-        redirect('/admin/dashboard');
+        router.replace('/admin/dashboard');
+        return null;
     }
-
-    const stats = await getDashboardStats();
 
     // Calculate tier config from environment variables
     const tierConfig = {
@@ -52,6 +70,27 @@ export default async function DashboardPage() {
     const usagePercent = user.tier === UserTier.ENTERPRISE || stats.tierLimit === 0
         ? 0 
         : Math.min(100, (stats.unlockedToday / stats.tierLimit) * 100);
+
+    const handleUpgrade = async (tier: UserTier) => {
+        try {
+            const result = await upgradeUserTier(tier);
+
+            if (result.status === 'ERROR') {
+                throw new Error(result.message);
+            }
+
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ['db-user'] }),
+                queryClient.invalidateQueries({ queryKey: ['dashboard-stats'] }),
+                queryClient.invalidateQueries({ queryKey: ['daily-usage'] }),
+            ]);
+
+            toast.success(`Successfully upgraded to ${tier}!`);
+            setShowUpgradeModal(false);
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : 'Failed to upgrade');
+        }
+    };
 
     const getUsageColor = (percent: number) => {
         if (percent >= 90) return 'bg-red-500';
@@ -125,13 +164,22 @@ export default async function DashboardPage() {
                                 className="h-2"
                                 indicatorClassName={getUsageColor(usagePercent)}
                             />
-                            {usagePercent >= 90 && (
+                            {stats.remainingUnlocks === 0 ? (
+                                <div className="flex items-center justify-between pt-2">
+                                    <p className="text-sm text-red-600 dark:text-red-400">
+                                        ❌ No credits remaining - Upgrade to continue
+                                    </p>
+                                    <Button size="sm" variant="outline" onClick={() => setShowUpgradeModal(true)}>
+                                        Upgrade
+                                    </Button>
+                                </div>
+                            ) : usagePercent >= 70 && (
                                 <div className="flex items-center justify-between pt-2">
                                     <p className="text-sm text-amber-600 dark:text-amber-400">
                                         ⚠️ You&apos;re running low on daily unlocks
                                     </p>
-                                    <Button size="sm" variant="outline" asChild>
-                                        <Link href="/settings">Upgrade</Link>
+                                    <Button size="sm" variant="outline" onClick={() => setShowUpgradeModal(true)}>
+                                        Upgrade
                                     </Button>
                                 </div>
                             )}
@@ -196,19 +244,25 @@ export default async function DashboardPage() {
                             </Link>
                         </Button>
                         {user.tier !== UserTier.ENTERPRISE && (
-                            <Button asChild className="w-full justify-between">
-                                <Link href="/settings">
-                                    <span className="flex items-center gap-2">
-                                        <Unlock className="size-4" />
-                                        Upgrade Plan
-                                    </span>
-                                    <ArrowRight className="size-4" />
-                                </Link>
+                            <Button onClick={() => setShowUpgradeModal(true)} className="w-full justify-between">
+                                <span className="flex items-center gap-2">
+                                    <Unlock className="size-4" />
+                                    Upgrade Plan
+                                </span>
+                                <ArrowRight className="size-4" />
                             </Button>
                         )}
                     </div>
                 </SectionCard>
             </div>
+
+            <UpgradeModal
+                isOpen={showUpgradeModal}
+                onClose={() => setShowUpgradeModal(false)}
+                currentTier={user.tier}
+                onUpgrade={handleUpgrade}
+                tierLimits={TIER_LIMITS}
+            />
         </div>
     );
 }
