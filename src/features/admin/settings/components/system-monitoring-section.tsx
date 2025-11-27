@@ -3,6 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Progress } from '@/components/ui/progress';
 import {
   Activity,
   Users,
@@ -12,8 +13,13 @@ import {
   UserCheck,
   UserX,
   TrendingUp,
+  Database,
+  Server,
+  Zap,
+  Clock,
 } from 'lucide-react';
 import { useSystemStats } from '../hooks/use-admin-settings';
+import { formatDistanceToNow } from 'date-fns';
 
 export function SystemMonitoringSection() {
   const { data: response, isLoading } = useSystemStats();
@@ -49,157 +55,89 @@ export function SystemMonitoringSection() {
 
   return (
     <div className="space-y-6">
-      {/* System Health */}
+      {/* System Monitoring - Coming Soon */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Activity className="h-5 w-5" />
-                System Health
+                <Activity className="h-5 w-5 text-primary" />
+                System Monitoring
               </CardTitle>
-              <CardDescription>Current system status and health indicators</CardDescription>
+              <CardDescription>Real-time health and performance tracking</CardDescription>
             </div>
-            <Badge className="bg-green-600 text-white">
-              <Activity className="h-3 w-3 mr-1" />
-              All Systems Operational
+            <Badge variant="secondary" className="bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              Coming Soon
             </Badge>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-green-500" />
-              <span className="text-muted-foreground">Database: </span>
-              <span className="font-medium">Connected</span>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 opacity-50">
+            <div className="rounded-lg border border-dashed p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Database className="h-4 w-4" />
+                <span className="text-sm font-medium">Uptime Monitoring</span>
+              </div>
+              <p className="text-xs text-muted-foreground">Track system availability</p>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-green-500" />
-              <span className="text-muted-foreground">API: </span>
-              <span className="font-medium">Healthy</span>
+            <div className="rounded-lg border border-dashed p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Server className="h-4 w-4" />
+                <span className="text-sm font-medium">API Health Checks</span>
+              </div>
+              <p className="text-xs text-muted-foreground">Service status monitoring</p>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-green-500" />
-              <span className="text-muted-foreground">Auth System: </span>
-              <span className="font-medium">Active</span>
+            <div className="rounded-lg border border-dashed p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Zap className="h-4 w-4" />
+                <span className="text-sm font-medium">Performance Logs</span>
+              </div>
+              <p className="text-xs text-muted-foreground">Response time tracking</p>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-green-500" />
-              <span className="text-muted-foreground">Storage: </span>
-              <span className="font-medium">Available</span>
+            <div className="rounded-lg border border-dashed p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Clock className="h-4 w-4" />
+                <span className="text-sm font-medium">Backup Status</span>
+              </div>
+              <p className="text-xs text-muted-foreground">Automated backup logs</p>
             </div>
+          </div>
+          <div className="mt-6 rounded-lg bg-muted/50 p-4">
+            <p className="text-sm text-muted-foreground">
+              💡 <strong>Note:</strong> Advanced monitoring features like uptime tracking, performance analytics, and automated backups will be available in a future update.
+            </p>
           </div>
         </CardContent>
       </Card>
 
-      {/* Database Statistics */}
-      <Card>
+      {/* Quick Stats Reference - Link to Dashboard */}
+      <Card className="border-primary/20">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5" />
-            Database Statistics
+            <TrendingUp className="h-5 w-5 text-primary" />
+            Platform Statistics
           </CardTitle>
-          <CardDescription>Overview of all data in the system</CardDescription>
+          <CardDescription>For detailed metrics and analytics, visit the Admin Dashboard</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Total Users */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Users className="h-4 w-4" />
-                <span className="text-xs">Total Users</span>
+          <div className="flex items-center justify-between p-4 rounded-lg bg-primary/5 border border-primary/20">
+            <div className="flex items-center gap-3">
+              <div className="rounded-full bg-primary/10 p-3">
+                <Database className="h-5 w-5 text-primary" />
               </div>
-              <p className="text-3xl font-bold">{stats.totalUsers}</p>
-              <p className="text-xs text-muted-foreground">Registered accounts</p>
-            </div>
-
-            {/* Total Agencies */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Building2 className="h-4 w-4" />
-                <span className="text-xs">Total Agencies</span>
+              <div>
+                <p className="font-semibold">View Complete Analytics</p>
+                <p className="text-sm text-muted-foreground">
+                  User growth, unlock trends, top agencies, and more
+                </p>
               </div>
-              <p className="text-3xl font-bold">{stats.totalAgencies}</p>
-              <p className="text-xs text-muted-foreground">Government agencies</p>
             </div>
-
-            {/* Total Contacts */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Mail className="h-4 w-4" />
-                <span className="text-xs">Total Contacts</span>
-              </div>
-              <p className="text-3xl font-bold">{stats.totalContacts}</p>
-              <p className="text-xs text-muted-foreground">Contact records</p>
-            </div>
-
-            {/* Total Unlocks */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Unlock className="h-4 w-4" />
-                <span className="text-xs">Total Unlocks</span>
-              </div>
-              <p className="text-3xl font-bold">{stats.totalUnlocks}</p>
-              <p className="text-xs text-muted-foreground">Contact unlocks</p>
-            </div>
-
-            {/* Active Users */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <UserCheck className="h-4 w-4" />
-                <span className="text-xs">Active Users</span>
-              </div>
-              <p className="text-3xl font-bold text-green-600">{stats.activeUsers}</p>
-              <p className="text-xs text-muted-foreground">Active accounts</p>
-            </div>
-
-            {/* Suspended Users */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <UserX className="h-4 w-4" />
-                <span className="text-xs">Suspended Users</span>
-              </div>
-              <p className="text-3xl font-bold text-red-600">{stats.suspendedUsers}</p>
-              <p className="text-xs text-muted-foreground">Suspended accounts</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* System Ratios */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5" />
-            Key Metrics
-          </CardTitle>
-          <CardDescription>System-wide performance indicators</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="rounded-lg border p-4">
-              <p className="text-sm text-muted-foreground mb-2">Avg Contacts per Agency</p>
-              <p className="text-2xl font-bold">
-                {stats.totalAgencies > 0
-                  ? Math.round(stats.totalContacts / stats.totalAgencies)
-                  : 0}
-              </p>
-            </div>
-            <div className="rounded-lg border p-4">
-              <p className="text-sm text-muted-foreground mb-2">Avg Unlocks per User</p>
-              <p className="text-2xl font-bold">
-                {stats.totalUsers > 0 ? Math.round(stats.totalUnlocks / stats.totalUsers) : 0}
-              </p>
-            </div>
-            <div className="rounded-lg border p-4">
-              <p className="text-sm text-muted-foreground mb-2">Active User Rate</p>
-              <p className="text-2xl font-bold">
-                {stats.totalUsers > 0
-                  ? Math.round((stats.activeUsers / stats.totalUsers) * 100)
-                  : 0}
-                %
-              </p>
-            </div>
+            <a
+              href="/admin/dashboard"
+              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors text-sm font-medium shadow-sm"
+            >
+              Go to Dashboard →
+            </a>
           </div>
         </CardContent>
       </Card>
