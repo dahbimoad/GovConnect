@@ -81,11 +81,11 @@ export default function AppSidebar() {
     
     return (
         <Sidebar collapsible="icon" className={style.className}>
-            <SidebarHeader className={cn("border-b border-sidebar-border px-4 h-[57px] flex items-center", style.headerGlow)}>
+            <SidebarHeader className={cn("border-b border-sidebar-border h-[57px] flex items-center justify-center group-data-[collapsible=icon]:px-0 px-4", style.headerGlow)}>
                 <SidebarMenu>
                     <SidebarMenuItem className="list-none">
-                        <div className="flex items-center gap-2 group-data-[collapsible=icon]:justify-center">
-                            {/* Light mode logo */}
+                        <div className="flex items-center gap-2">
+                            {/* Light mode logo - Full width */}
                             <Image
                                 src="/logo.svg"
                                 alt="GovConnect"
@@ -94,7 +94,7 @@ export default function AppSidebar() {
                                 className="h-7 w-auto group-data-[collapsible=icon]:hidden dark:hidden"
                                 priority
                             />
-                            {/* Dark mode logo */}
+                            {/* Dark mode logo - Full width */}
                             <Image
                                 src="/logo-dark.svg"
                                 alt="GovConnect"
@@ -103,47 +103,61 @@ export default function AppSidebar() {
                                 className="hidden h-7 w-auto group-data-[collapsible=icon]:hidden dark:block"
                                 priority
                             />
-                            {/* Icon only when collapsed */}
-                            <Image
-                                src="/icon.svg"
-                                alt="GovConnect"
-                                width={32}
-                                height={32}
-                                className="hidden h-7 w-7 group-data-[collapsible=icon]:block"
-                                priority
-                            />
+                            {/* Icon only when collapsed - Larger and centered */}
+                            <div className="hidden group-data-[collapsible=icon]:flex items-center justify-center w-full">
+                                <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10">
+                                    <Image
+                                        src="/icon.svg"
+                                        alt="GovConnect"
+                                        width={28}
+                                        height={28}
+                                        className="h-7 w-7"
+                                        priority
+                                    />
+                                </div>
+                            </div>
                         </div>
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent className="px-3 py-4">
+            <SidebarContent className="px-3 py-4 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-3">
                 <SidebarGroup>
-                    <SidebarGroupLabel className="px-2 text-xs font-semibold text-sidebar-foreground/70 mb-2">
+                    <SidebarGroupLabel className="px-2 text-xs font-semibold text-sidebar-foreground/70 mb-2 group-data-[collapsible=icon]:hidden">
                         Navigation
                     </SidebarGroupLabel>
                     <SidebarGroupContent>
-                        <SidebarMenu className="gap-1">
+                        <SidebarMenu className="gap-1.5">
                             <DashboardNavItems />
                         </SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>
             </SidebarContent>
 
-            <SidebarFooter className="mt-auto p-4">
-                <div className="flex items-center justify-between gap-3 group-data-[collapsible=icon]:justify-center">
-                    {/* Tier/Role Badge */}
+            <SidebarFooter className="mt-auto p-4 group-data-[collapsible=icon]:p-3">
+                <div className="flex items-center justify-between gap-3 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-3">
+                    {/* Tier/Role Badge - Full width */}
                     {user && (
-                        <Badge 
-                            variant="outline" 
-                            className={cn(
-                                "gap-1.5 text-xs font-semibold group-data-[collapsible=icon]:hidden",
+                        <>
+                            <Badge 
+                                variant="outline" 
+                                className={cn(
+                                    "gap-1.5 text-xs font-semibold group-data-[collapsible=icon]:hidden",
+                                    style.badge.className
+                                )}
+                            >
+                                <BadgeIcon className="h-3.5 w-3.5" />
+                                {style.badge.label}
+                            </Badge>
+                            
+                            {/* Tier/Role Icon - Collapsed state only */}
+                            <div className={cn(
+                                "hidden group-data-[collapsible=icon]:flex items-center justify-center w-9 h-9 rounded-lg border",
                                 style.badge.className
-                            )}
-                        >
-                            <BadgeIcon className="h-3.5 w-3.5" />
-                            {style.badge.label}
-                        </Badge>
+                            )}>
+                                <BadgeIcon className="h-4 w-4" />
+                            </div>
+                        </>
                     )}
                     
                     {/* Theme Switcher */}
