@@ -3,15 +3,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Progress } from '@/components/ui/progress';
 import {
   Activity,
-  Users,
-  Building2,
-  Mail,
-  Unlock,
-  UserCheck,
-  UserX,
   TrendingUp,
   Database,
   Server,
@@ -19,7 +12,6 @@ import {
   Clock,
 } from 'lucide-react';
 import { useSystemStats } from '../hooks/use-admin-settings';
-import { formatDistanceToNow } from 'date-fns';
 
 export function SystemMonitoringSection() {
   const { data: response, isLoading } = useSystemStats();

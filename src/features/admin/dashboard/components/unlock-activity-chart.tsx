@@ -243,7 +243,7 @@ function TopAgenciesChart({ data, isDark }: { data: { agencyName: string; unlock
       y: {
         formatter: (val: number) => `${val} unlocks`,
         title: {
-          formatter: (seriesName: string) => '',
+          formatter: () => '',
         },
       },
       custom: function({ series, seriesIndex, dataPointIndex }) {
@@ -333,7 +333,7 @@ function TopRegionsChart({ data, isDark }: { data: { state: string; unlocks: num
       y: {
         formatter: (val: number) => `${val} unlocks`,
         title: {
-          formatter: (seriesName: string) => '',
+          formatter: () => '',
         },
       },
     },
