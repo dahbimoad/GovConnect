@@ -72,7 +72,7 @@ export function AddAgencyDialog() {
       await queryClient.invalidateQueries({ queryKey: ['agencies-select'] });
       
       setOpen(false);
-    } catch (error) {
+    } catch {
       toast.error('Failed to create agency');
     } finally {
       setIsSubmitting(false);

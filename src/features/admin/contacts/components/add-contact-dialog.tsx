@@ -72,6 +72,7 @@ export function AddContactDialog() {
     if (!agencyComboboxOpen && agencySearch) {
       setAgencySearch('');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agencyComboboxOpen]);
 
   // Search agencies with debounce
@@ -121,7 +122,7 @@ export function AddContactDialog() {
       await queryClient.invalidateQueries({ queryKey: ['admin-contacts'] });
       
       setOpen(false);
-    } catch (error) {
+    } catch {
       toast.error('Failed to create contact');
     } finally {
       setIsSubmitting(false);

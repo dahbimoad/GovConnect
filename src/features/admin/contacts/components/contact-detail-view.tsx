@@ -124,9 +124,9 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
       const response = await getAgenciesForSelect({ search, page, limit: 50 });
       
       if (response.status === 'SUCCESS' && response.data) {
-        setAgencies(prev => append ? [...prev, ...response.data.agencies] : response.data.agencies);
-        setHasMoreAgencies(response.data.hasMore);
-        setTotalAgencies(response.data.total);
+        setAgencies(prev => append ? [...prev, ...response.data!.agencies] : response.data!.agencies);
+        setHasMoreAgencies(response.data!.hasMore);
+        setTotalAgencies(response.data!.total);
       } else {
         toast.error(response.message || 'Failed to load agencies');
       }
@@ -148,6 +148,7 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
     if (!agencyComboboxOpen && agencySearch) {
       setAgencySearch('');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agencyComboboxOpen]);
 
   // Search agencies with debounce
