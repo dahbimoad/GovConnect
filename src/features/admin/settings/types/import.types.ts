@@ -31,25 +31,3 @@ export interface GetImportHistoryResponse {
   pageSize: number;
   totalPages: number;
 }
-
-export type ContactImportRow = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone?: string | null;
-  title?: string | null;
-  department?: string | null;
-  emailType?: string | null;
-  contactFormUrl?: string | null;
-  agencyId: string;
-};
-
-export type AgencyImportRow = {
-  name: string;
-  state: string;
-  stateCode?: string | null;
-  type: string;
-  county?: string | null;
-  population?: string | null;
-  website?: string | null;
-};
