@@ -128,7 +128,7 @@ ${response.data!.body}`;
       setIsCopied(true);
       toast.success('Email copied to clipboard!');
       setTimeout(() => setIsCopied(false), 2000);
-    } catch (error) {
+    } catch {
       toast.error('Failed to copy email');
     }
   };
@@ -312,7 +312,7 @@ ${response.data!.body}`;
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  ✏️ Feel free to edit the email before copying. Click "Copy" to copy to clipboard.
+                  ✏️ Feel free to edit the email before copying. Click &quot;Copy&quot; to copy to clipboard.
                 </p>
               </div>
             )}

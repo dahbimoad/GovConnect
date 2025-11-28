@@ -2,7 +2,6 @@ import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { requireDbUser } from '@/lib/auth/user';
 import { UserRole } from '@/lib/types/user.type';
-import { Settings as SettingsIcon } from 'lucide-react';
 import { AdminSettingsTabs } from '@/features/admin/settings/components/admin-settings-tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';

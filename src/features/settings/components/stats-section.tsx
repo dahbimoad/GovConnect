@@ -6,11 +6,10 @@ import {
   Calendar,
   Building2,
   Unlock,
-  BarChart3,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SectionCard, MetricCard } from '@/components/ui/section-card';
+import { MetricCard } from '@/components/ui/section-card';
 
 export function StatsSection() {
   const { data: response, isLoading } = useUserStats();

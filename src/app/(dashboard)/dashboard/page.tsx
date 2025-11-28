@@ -2,7 +2,6 @@
 
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Building2, Users, Unlock, Clock, ArrowRight, Zap, Rocket, Crown } from 'lucide-react';
 import { UserRole, UserTier } from '@/lib/types/user.type';
 import { TIER_LIMITS } from '@/lib/config/env';

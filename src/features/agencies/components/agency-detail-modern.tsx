@@ -24,6 +24,7 @@ import { UpgradeModal } from '@/components/upgrade-modal';
 import { upgradeUserTier } from '@/features/usage/actions/usage';
 import { useDbUser } from '@/hooks/use-db-user';
 import { TIER_LIMITS } from '@/lib/config/env';
+import { UserTier } from '@/lib/types/user.type';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 

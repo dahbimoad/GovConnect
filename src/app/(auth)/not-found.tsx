@@ -13,7 +13,7 @@ export default function NotFound() {
           </div>
           <CardTitle className="text-2xl">Page Not Available</CardTitle>
           <CardDescription className="text-base">
-            We couldn't find that page. You may need to sign in first.
+            We couldn&apos;t find that page. You may need to sign in first.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -30,7 +30,7 @@ export default function NotFound() {
             </Link>
           </Button>
           <p className="text-center text-xs text-muted-foreground pt-2">
-            Don't have an account?{' '}
+            Don&apos;t have an account?{' '}
             <Link href="/sign-up" className="text-primary hover:underline font-medium">
               Sign up here
             </Link>

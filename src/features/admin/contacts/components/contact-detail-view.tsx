@@ -115,7 +115,7 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
       
       toast.success('Contact updated successfully');
       setIsEditing(false);
-    } catch (error) {
+    } catch {
       toast.error('Failed to update contact');
     } finally {
       setIsSaving(false);
@@ -132,9 +132,9 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
         return;
       }
 
-      toast.success(result.data.message);
+      toast.success(result.data?.message || 'Contact deleted successfully');
       router.push('/admin/contacts');
-    } catch (error) {
+    } catch {
       toast.error('Failed to delete contact');
       setIsDeleting(false);
     }

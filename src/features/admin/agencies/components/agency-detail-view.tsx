@@ -7,7 +7,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -120,7 +119,7 @@ export function AgencyDetailView({ agencyId }: AgencyDetailViewProps) {
       
       toast.success('Agency updated successfully');
       setIsEditing(false);
-    } catch (error) {
+    } catch {
       toast.error('Failed to update agency');
     } finally {
       setIsSaving(false);
@@ -139,7 +138,7 @@ export function AgencyDetailView({ agencyId }: AgencyDetailViewProps) {
 
       toast.success(result.data?.message || 'Agency deleted successfully');
       router.push('/admin/agencies');
-    } catch (error) {
+    } catch {
       toast.error('Failed to delete agency');
       setIsDeleting(false);
     }

@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
 import { requireDbUser } from '@/lib/auth/user';
-import { Building2 } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { UserRole } from '@/lib/types/user.type';
 import { AgenciesGrid } from '@/features/agencies/components/agencies-grid';

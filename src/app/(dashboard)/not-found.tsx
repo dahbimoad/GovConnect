@@ -13,7 +13,7 @@ export default function NotFound() {
           </div>
           <CardTitle className="text-2xl">Page Not Found</CardTitle>
           <CardDescription className="text-base">
-            This dashboard page doesn't exist. Let's get you back to work.
+            This dashboard page doesn&apos;t exist. Let&apos;s get you back to work.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">

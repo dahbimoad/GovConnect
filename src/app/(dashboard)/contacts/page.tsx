@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { requireDbUser } from '@/lib/auth/user';
-import { Users2, Unlock, Building2, Zap } from 'lucide-react';
+import { Unlock, Building2, Zap } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { UserRole } from '@/lib/types/user.type';
 import { UnlockedContactsGrid } from '@/features/contacts/components/unlocked-contacts-grid';

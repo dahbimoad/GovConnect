@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { requireDbUser } from '@/lib/auth/user';
 import { getDailyUsage } from '@/features/usage/actions/usage';
-import { Settings as SettingsIcon } from 'lucide-react';
 import { SettingsTabs } from '@/features/settings/components/settings-tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
