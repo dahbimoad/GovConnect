@@ -165,7 +165,7 @@ Provide ONLY the email content. Do not include explanations or commentary.`;
 function parseEmailResponse(text: string): GenerateEmailResponse {
   try {
     // Remove markdown code blocks if present
-    let cleanText = text.replace(/```[\s\S]*?```/g, '').trim();
+    const cleanText = text.replace(/```[\s\S]*?```/g, '').trim();
     
     // Extract subject
     const subjectMatch = cleanText.match(/SUBJECT:\s*(.+?)(?:\n|$)/i);
@@ -173,7 +173,7 @@ function parseEmailResponse(text: string): GenerateEmailResponse {
     
     // Extract body
     const bodyMatch = cleanText.match(/BODY:\s*([\s\S]+)/i);
-    let body = bodyMatch ? bodyMatch[1].trim() : '';
+    const body = bodyMatch ? bodyMatch[1].trim() : '';
     
     // If parsing fails, try alternative format
     if (!subject || !body) {

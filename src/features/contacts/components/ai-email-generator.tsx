@@ -31,7 +31,6 @@ import {
   Mail,
   Building2,
   User,
-  AlertCircle,
   Info,
 } from 'lucide-react';
 import { toast } from 'sonner';
