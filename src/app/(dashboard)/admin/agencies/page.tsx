@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { UserRole } from '@/lib/types/user.type';
 import { AdminAgenciesTable } from '@/features/admin/agencies/components/admin-agencies-table';
 import { SectionCard } from '@/components/ui/section-card';
+import { AddAgencyDialog } from '@/features/admin/agencies/components/add-agency-dialog';
 
 export default async function AdminAgenciesPage() {
     const user = await requireDbUser();
@@ -22,6 +23,7 @@ export default async function AdminAgenciesPage() {
                 icon={Building2} 
                 iconColor="purple"
                 description="Browse and search through all agencies. Click on any agency to view full details."
+                action={<AddAgencyDialog />}
             >
                 <Suspense fallback={<div>Loading...</div>}>
                     <AdminAgenciesTable />
