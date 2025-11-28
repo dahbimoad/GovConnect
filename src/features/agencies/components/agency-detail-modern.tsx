@@ -70,23 +70,22 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
     );
   }
 
-  if (!response || response.status !== 'SUCCESS' || !response.data) {
+  if (!response || response.status !== 'SUCCESS' || !response.data?.agency) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <p className="text-muted-foreground">Failed to load agency details</p>
+      <div className="flex flex-col items-center justify-center py-12 space-y-4">
+        <Building2 className="h-12 w-12 text-muted-foreground" />
+        <div className="text-center space-y-2">
+          <h3 className="text-lg font-semibold">Agency not found</h3>
+        </div>
+        <Button onClick={() => window.location.href = '/agencies'} variant="outline" className="gap-2">
+          <Building2 className="h-4 w-4" />
+          Back to Agencies
+        </Button>
       </div>
     );
   }
 
   const { agency, contacts, pagination } = response.data;
-  
-  if (!agency) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <p className="text-muted-foreground">Agency not found</p>
-      </div>
-    );
-  }
 
   const canUnlock = canUnlockResponse?.status === 'SUCCESS' && canUnlockResponse.data ? canUnlockResponse.data.canUnlock : false;
 
