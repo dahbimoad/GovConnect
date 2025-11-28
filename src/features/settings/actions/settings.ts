@@ -6,7 +6,6 @@ import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 import { startOfDay, endOfDay, subDays } from 'date-fns';
 import type {
-  UsageHistoryItem,
   GetUsageHistoryParams,
   GetUsageHistoryResponse,
 } from '../types/settings-actions.types';
