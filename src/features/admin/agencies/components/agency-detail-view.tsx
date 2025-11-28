@@ -137,7 +137,7 @@ export function AgencyDetailView({ agencyId }: AgencyDetailViewProps) {
         return;
       }
 
-      toast.success(result.data.message);
+      toast.success(result.data?.message || 'Agency deleted successfully');
       router.push('/admin/agencies');
     } catch (error) {
       toast.error('Failed to delete agency');
