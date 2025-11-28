@@ -7,7 +7,31 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { getAgenciesForSelect, type AgencySelectItem } from '@/features/admin/agencies/actions/admin-agencies';
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Check, ChevronsUpDown, Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { EMAIL_TYPES, getEmailTypeDetails } from '@/lib/constants/email-types';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
@@ -49,6 +73,13 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [agencies, setAgencies] = useState<AgencySelectItem[]>([]);
+  const [isLoadingAgencies, setIsLoadingAgencies] = useState(false);
+  const [agencyComboboxOpen, setAgencyComboboxOpen] = useState(false);
+  const [agencySearch, setAgencySearch] = useState('');
+  const [agencyPage, setAgencyPage] = useState(1);
+  const [hasMoreAgencies, setHasMoreAgencies] = useState(true);
+  const [totalAgencies, setTotalAgencies] = useState(0);
   const queryClient = useQueryClient();
   const router = useRouter();
   
@@ -62,13 +93,86 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
     emailType: null,
     contactFormUrl: null,
     firmId: null,
+    agencyId: '',
   });
+
+  // Get contact data
+  const contact = response?.status === 'SUCCESS' ? response.data?.contact : null;
+
+  // Initialize form data when contact loads
+  useEffect(() => {
+    if (contact && formData.firstName === '') {
+      setFormData({
+        firstName: contact.firstName,
+        lastName: contact.lastName,
+        email: contact.email,
+        phone: contact.phone,
+        title: contact.title,
+        department: contact.department,
+        emailType: contact.emailType,
+        contactFormUrl: contact.contactFormUrl,
+        firmId: contact.firmId,
+        agencyId: contact.agency.id,
+      });
+    }
+  }, [contact, formData.firstName]);
+
+  // Fetch agencies with search and pagination
+  const fetchAgencies = async (search: string, page: number, append = false) => {
+    setIsLoadingAgencies(true);
+    try {
+      const response = await getAgenciesForSelect({ search, page, limit: 50 });
+      
+      if (response.status === 'SUCCESS' && response.data) {
+        setAgencies(prev => append ? [...prev, ...response.data!.agencies] : response.data!.agencies);
+        setHasMoreAgencies(response.data!.hasMore);
+        setTotalAgencies(response.data!.total);
+      } else {
+        toast.error(response.message || 'Failed to load agencies');
+      }
+    } catch (error) {
+      console.error('Failed to fetch agencies:', error);
+      toast.error('Failed to load agencies');
+    } finally {
+      setIsLoadingAgencies(false);
+    }
+  };
+
+  // Load initial agencies when opening combobox
+  useEffect(() => {
+    if (agencyComboboxOpen && agencies.length === 0) {
+      fetchAgencies('', 1);
+    }
+    
+    // Reset search when closing
+    if (!agencyComboboxOpen && agencySearch) {
+      setAgencySearch('');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [agencyComboboxOpen]);
+
+  // Search agencies with debounce
+  useEffect(() => {
+    if (!agencyComboboxOpen) return;
+    
+    const timer = setTimeout(() => {
+      setAgencyPage(1);
+      fetchAgencies(agencySearch, 1);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [agencySearch, agencyComboboxOpen]);
+
+  // Get the selected agency details
+  const selectedAgency = useMemo(() => {
+    return agencies.find(agency => agency.id === formData.agencyId);
+  }, [agencies, formData.agencyId]);
 
   if (isLoading) {
     return <LoadingSkeleton />;
   }
 
-  if (!response || response.status !== 'SUCCESS' || !response.data?.contact) {
+  if (!contact) {
     return (
       <div className="flex flex-col items-center justify-center py-12 space-y-4">
         <User className="h-12 w-12 text-muted-foreground" />
@@ -81,23 +185,6 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
         </Button>
       </div>
     );
-  }
-
-  const { contact } = response.data;
-
-  // Initialize form data when contact loads
-  if (formData.firstName === '' && contact) {
-    setFormData({
-      firstName: contact.firstName,
-      lastName: contact.lastName,
-      email: contact.email,
-      phone: contact.phone,
-      title: contact.title,
-      department: contact.department,
-      emailType: contact.emailType,
-      contactFormUrl: contact.contactFormUrl,
-      firmId: contact.firmId,
-    });
   }
 
   const handleSave = async () => {
@@ -151,6 +238,7 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
       emailType: contact.emailType,
       contactFormUrl: contact.contactFormUrl,
       firmId: contact.firmId,
+      agencyId: contact.agency.id,
     });
     setIsEditing(false);
   };
@@ -300,12 +388,30 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="emailType">Email Type</Label>
-                <Input
-                  id="emailType"
-                  value={formData.emailType || ''}
-                  onChange={(e) => setFormData({ ...formData, emailType: e.target.value || null })}
-                  placeholder="direct, generic, etc."
-                />
+                <Select
+                  value={formData.emailType || 'none'}
+                  onValueChange={(value) => setFormData({ ...formData, emailType: value === 'none' ? null : value })}
+                >
+                  <SelectTrigger id="emailType">
+                    <SelectValue placeholder="Select email type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">
+                      <span className="text-muted-foreground">None</span>
+                    </SelectItem>
+                    {EMAIL_TYPES.map((type) => (
+                      <SelectItem key={type.value} value={type.value}>
+                        <div className="flex flex-col">
+                          <span className="font-medium">{type.label}</span>
+                          <span className="text-xs text-muted-foreground">{type.description}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Classification of the email address type
+                </p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="contactFormUrl">Contact Form URL</Label>
@@ -340,7 +446,19 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
                 <InfoRow icon={Phone} label="Phone" value={contact.phone} />
               )}
               {contact.emailType && (
-                <InfoRow icon={Mail} label="Email Type" value={contact.emailType} />
+                <div className="flex items-center gap-3">
+                  <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-xs text-muted-foreground mb-1">Email Type</p>
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">{getEmailTypeDetails(contact.emailType)?.icon}</span>
+                      <div className="flex flex-col">
+                        <span className="text-sm font-medium">{getEmailTypeDetails(contact.emailType)?.label}</span>
+                        <span className="text-xs text-muted-foreground">{getEmailTypeDetails(contact.emailType)?.description}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               )}
               {contact.contactFormUrl && (
                 <InfoRow
@@ -365,37 +483,155 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
           iconColor="green"
           description="Organization details"
         >
-          <div className="space-y-4">
-            <div>
-              <p className="text-xs text-muted-foreground mb-2">Agency Name</p>
-              <Link
-                href={`/admin/agencies/${contact.agency.id}`}
-                className="text-base font-medium text-primary hover:underline inline-flex items-center gap-2"
-              >
-                {contact.agency.name}
-                <ExternalLink className="h-4 w-4" />
-              </Link>
+          {isEditing ? (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="agencyId">Agency *</Label>
+                <Popover open={agencyComboboxOpen} onOpenChange={setAgencyComboboxOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={agencyComboboxOpen}
+                      className="w-full justify-between"
+                      disabled={isLoadingAgencies}
+                    >
+                      {isLoadingAgencies ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Loading agencies...
+                        </>
+                      ) : selectedAgency ? (
+                        <div className="flex items-center gap-2 flex-1 text-left">
+                          <Building2 className="h-4 w-4 text-muted-foreground" />
+                          <div className="flex flex-col">
+                            <span className="font-medium">{selectedAgency.name}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {selectedAgency.state}
+                              {selectedAgency.stateCode && ` (${selectedAgency.stateCode})`}
+                              {selectedAgency.county && ` • ${selectedAgency.county} County`}
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <span className="text-muted-foreground">Select an agency...</span>
+                        </>
+                      )}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[500px] p-0" align="start">
+                    <Command shouldFilter={false}>
+                      <CommandInput 
+                        placeholder="Search agencies..." 
+                        className="h-9"
+                        value={agencySearch}
+                        onValueChange={setAgencySearch}
+                      />
+                      <CommandList>
+                        <CommandEmpty>
+                          {isLoadingAgencies ? 'Searching...' : 'No agency found.'}
+                        </CommandEmpty>
+                        <CommandGroup>
+                          {agencies.map((agency) => (
+                            <CommandItem
+                              key={agency.id}
+                              value={agency.id}
+                              onSelect={() => {
+                                setFormData({ ...formData, agencyId: agency.id });
+                                setAgencyComboboxOpen(false);
+                                setAgencySearch('');
+                              }}
+                              className="flex items-start gap-2 py-3"
+                            >
+                              <Check
+                                className={cn(
+                                  "mt-1 h-4 w-4 shrink-0",
+                                  formData.agencyId === agency.id ? "opacity-100" : "opacity-0"
+                                )}
+                              />
+                              <div className="flex flex-col gap-1 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-medium">{agency.name}</span>
+                                  <Badge variant="outline" className="text-xs">
+                                    {agency.type}
+                                  </Badge>
+                                </div>
+                                <div className="text-xs text-muted-foreground flex items-center gap-1">
+                                  <MapPin className="h-3 w-3" />
+                                  {agency.state}
+                                  {agency.stateCode && ` (${agency.stateCode})`}
+                                  {agency.county && ` • ${agency.county} County`}
+                                </div>
+                              </div>
+                            </CommandItem>
+                          ))}
+                          {hasMoreAgencies && !isLoadingAgencies && (
+                            <div className="p-2 text-center">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  const nextPage = agencyPage + 1;
+                                  setAgencyPage(nextPage);
+                                  fetchAgencies(agencySearch, nextPage, true);
+                                }}
+                                className="w-full text-xs"
+                              >
+                                Load More ({agencies.length} of {totalAgencies})
+                              </Button>
+                            </div>
+                          )}
+                          {isLoadingAgencies && (
+                            <div className="p-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                              Loading agencies...
+                            </div>
+                          )}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+                <p className="text-xs text-muted-foreground">
+                  Search and select the agency this contact belongs to
+                </p>
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-sm">
-              <MapPin className="h-4 w-4 text-muted-foreground" />
-              <span className="text-muted-foreground">
-                {contact.agency.state}
-                {contact.agency.stateCode && ` (${contact.agency.stateCode})`}
-                {contact.agency.county && ` • ${contact.agency.county} County`}
-              </span>
+          ) : (
+            <div className="space-y-4">
+              <div>
+                <p className="text-xs text-muted-foreground mb-2">Agency Name</p>
+                <Link
+                  href={`/admin/agencies/${contact.agency.id}`}
+                  className="text-base font-medium text-primary hover:underline inline-flex items-center gap-2"
+                >
+                  {contact.agency.name}
+                  <ExternalLink className="h-4 w-4" />
+                </Link>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
+                <MapPin className="h-4 w-4 text-muted-foreground" />
+                <span className="text-muted-foreground">
+                  {contact.agency.state}
+                  {contact.agency.stateCode && ` (${contact.agency.stateCode})`}
+                  {contact.agency.county && ` • ${contact.agency.county} County`}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge variant="outline">{contact.agency.type}</Badge>
+              </div>
+              <div className="pt-2">
+                <Link href={`/admin/agencies/${contact.agency.id}`}>
+                  <Button variant="outline" size="sm" className="w-full gap-2">
+                    <Building2 className="h-4 w-4" />
+                    View Agency Details
+                  </Button>
+                </Link>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="outline">{contact.agency.type}</Badge>
-            </div>
-            <div className="pt-2">
-              <Link href={`/admin/agencies/${contact.agency.id}`}>
-                <Button variant="outline" size="sm" className="w-full gap-2">
-                  <Building2 className="h-4 w-4" />
-                  View Agency Details
-                </Button>
-              </Link>
-            </div>
-          </div>
+          )}
         </SectionCard>
       </div>
 

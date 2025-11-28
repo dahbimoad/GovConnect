@@ -6,6 +6,7 @@ import { UserRole } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 import { z } from 'zod';
+import { EMAIL_TYPE_VALUES } from '@/lib/constants/email-types';
 
 const updateContactSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -14,9 +15,10 @@ const updateContactSchema = z.object({
   phone: z.string().nullable(),
   title: z.string().nullable(),
   department: z.string().nullable(),
-  emailType: z.string().nullable(),
+  emailType: z.enum(EMAIL_TYPE_VALUES as [string, ...string[]]).nullable(),
   contactFormUrl: z.string().url('Must be a valid URL').nullable().or(z.literal('')),
   firmId: z.string().nullable(),
+  agencyId: z.string().min(1, 'Agency is required'),
 });
 
 export type UpdateContactInput = z.infer<typeof updateContactSchema>;
@@ -53,11 +55,11 @@ export async function updateContact(
     }
 
     // Check for duplicate email in same agency
-    if (data.email !== existingContact.email) {
+    if (data.email !== existingContact.email || data.agencyId !== existingContact.agencyId) {
       const duplicateEmail = await prisma.contact.findFirst({
         where: {
           email: data.email,
-          agencyId: existingContact.agencyId,
+          agencyId: data.agencyId,
           id: { not: contactId },
         },
       });
@@ -65,6 +67,15 @@ export async function updateContact(
       if (duplicateEmail) {
         return createErrorResponse('A contact with this email already exists in this agency');
       }
+    }
+
+    // Verify that the new agency exists
+    const agencyExists = await prisma.agency.findUnique({
+      where: { id: data.agencyId },
+    });
+
+    if (!agencyExists) {
+      return createErrorResponse('Selected agency does not exist');
     }
 
     // Convert empty string to null for optional fields

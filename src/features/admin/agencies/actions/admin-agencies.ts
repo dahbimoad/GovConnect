@@ -185,3 +185,91 @@ export async function getAgencyDetails(
     return createErrorResponse('Failed to fetch agency details');
   }
 }
+
+export interface GetAgenciesForSelectParams {
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface AgencySelectItem {
+  id: string;
+  name: string;
+  state: string;
+  stateCode: string | null;
+  type: string;
+  county: string | null;
+}
+
+export interface GetAgenciesForSelectResponse {
+  agencies: AgencySelectItem[];
+  total: number;
+  page: number;
+  limit: number;
+  hasMore: boolean;
+}
+
+/**
+ * Get agencies for select/combobox with pagination and search
+ * Optimized for dropdowns with millions of records
+ */
+export async function getAgenciesForSelect(
+  params: GetAgenciesForSelectParams = {}
+): Promise<ActionsResponse<GetAgenciesForSelectResponse>> {
+  try {
+    const user = await requireDbUser();
+
+    if (user.role !== UserRole.ADMIN) {
+      return createErrorResponse('Unauthorized: Admin access required');
+    }
+
+    const { search = '', page = 1, limit = 50 } = params;
+    const skip = (page - 1) * limit;
+
+    // Build where clause for search
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const where: any = search
+      ? {
+          OR: [
+            { name: { contains: search, mode: 'insensitive' } },
+            { state: { contains: search, mode: 'insensitive' } },
+            { stateCode: { contains: search, mode: 'insensitive' } },
+            { county: { contains: search, mode: 'insensitive' } },
+            { type: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : {};
+
+    const [agencies, total] = await Promise.all([
+      prisma.agency.findMany({
+        where,
+        select: {
+          id: true,
+          name: true,
+          state: true,
+          stateCode: true,
+          type: true,
+          county: true,
+        },
+        orderBy: [
+          { state: 'asc' },
+          { name: 'asc' },
+        ],
+        skip,
+        take: limit,
+      }),
+      prisma.agency.count({ where }),
+    ]);
+
+    return createSuccessResponse({
+      agencies,
+      total,
+      page,
+      limit,
+      hasMore: skip + agencies.length < total,
+    });
+  } catch (error) {
+    console.error('Error fetching agencies for select:', error);
+    return createErrorResponse('Failed to fetch agencies');
+  }
+}

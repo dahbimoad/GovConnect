@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { UserRole } from '@/lib/types/user.type';
 import { AdminContactsTable } from '@/features/admin/contacts/components/admin-contacts-table';
 import { SectionCard } from '@/components/ui/section-card';
+import { AddContactDialog } from '@/features/admin/contacts/components/add-contact-dialog';
 
 export default async function AdminContactsPage() {
     const user = await requireDbUser();
@@ -22,6 +23,7 @@ export default async function AdminContactsPage() {
                 icon={Users2} 
                 iconColor="indigo"
                 description="Browse and search through all contacts. Click on any contact to view full details."
+                action={<AddContactDialog />}
             >
                 <Suspense fallback={<div>Loading...</div>}>
                     <AdminContactsTable />
