@@ -12,7 +12,6 @@ export interface AgencyFiltersResponse {
 
 /**
  * Get unique agency types and states from database for filters
- * Following DRY principle - dynamic filters instead of hardcoded
  * Accessible by all authenticated users
  */
 export async function getAgencyFilters(): Promise<ActionsResponse<AgencyFiltersResponse>> {

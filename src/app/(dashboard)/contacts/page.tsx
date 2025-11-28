@@ -63,7 +63,6 @@ async function UnlockedContactsStats() {
 export default async function ContactsPage() {
   const user = await requireDbUser();
 
-  // Redirect admins to their contacts view
   if (user.role === UserRole.ADMIN) {
     redirect('/admin/contacts');
   }

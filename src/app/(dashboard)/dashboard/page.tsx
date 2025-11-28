@@ -65,7 +65,6 @@ export default function DashboardPage() {
 
     const currentTierConfig = tierConfig[user.tier];
     
-    // Calculate usage percentage with safe division
     const usagePercent = user.tier === UserTier.ENTERPRISE || stats.tierLimit === 0
         ? 0 
         : Math.min(100, (stats.unlockedToday / stats.tierLimit) * 100);

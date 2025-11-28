@@ -157,13 +157,11 @@ export function DataManagementSection() {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // ✅ Validate file type
     if (!file.name.endsWith('.csv')) {
       toast.error('Please select a valid CSV file');
       return;
     }
 
-    // ✅ Validate file size
     if (file.size > MAX_FILE_SIZE) {
       const maxSizeMB = (MAX_FILE_SIZE / (1024 * 1024)).toFixed(0);
       toast.error('File too large', {

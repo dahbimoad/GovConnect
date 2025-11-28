@@ -49,7 +49,6 @@ export default async function AgencyDetailPage({ params }: AgencyDetailPageProps
     redirect(`/admin/agencies/${id}`);
   }
 
-  // Await params in Next.js 15
   const { id } = await params;
 
   return (

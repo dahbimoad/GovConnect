@@ -14,29 +14,24 @@ export async function POST(req: Request) {
         );
     }
 
-    // Get the headers
     const headerPayload = await headers();
     const svix_id = headerPayload.get('svix-id');
     const svix_timestamp = headerPayload.get('svix-timestamp');
     const svix_signature = headerPayload.get('svix-signature');
 
-    // If there are no headers, error out
     if (!svix_id || !svix_timestamp || !svix_signature) {
         return new Response('Error occured -- no svix headers', {
             status: 400,
         });
     }
 
-    // Get the body
     const payload = await req.json();
     const body = JSON.stringify(payload);
 
-    // Create a new Svix instance with your secret.
     const wh = new Webhook(WEBHOOK_SECRET);
 
     let evt: WebhookEvent;
 
-    // Verify the payload with the headers
     try {
         evt = wh.verify(body, {
             'svix-id': svix_id,
@@ -50,7 +45,6 @@ export async function POST(req: Request) {
         });
     }
 
-    // Get the ID and type
     const { id } = evt.data;
     const eventType = evt.type;
 
@@ -68,12 +62,10 @@ export async function POST(req: Request) {
             });
         }
 
-        // Check if user exists by email (from admin invitation)
         const existingUser = await prisma.user.findUnique({
             where: { email },
         });
 
-        // Safely validate and assign role/tier from metadata
         const pendingRole = public_metadata?.pendingRole;
         const pendingTier = public_metadata?.pendingTier;
 
@@ -86,18 +78,15 @@ export async function POST(req: Request) {
             : UserTier.FREE;
 
         if (existingUser && existingUser.clerkId.startsWith('pending_')) {
-            // User accepted invitation - update with real Clerk ID
             await prisma.user.update({
                 where: { email },
                 data: {
                     clerkId: id,
                     firstName: first_name || existingUser.firstName,
                     lastName: last_name || existingUser.lastName,
-                    // Keep role and tier from admin-created record
                 },
             });
         } else {
-            // Regular user signup or update
             await prisma.user.upsert({
                 where: { clerkId: id },
                 update: {
