@@ -30,8 +30,9 @@ export async function generateEmail(
   request: GenerateEmailRequest
 ): Promise<ActionsResponse<GenerateEmailResponse>> {
   try {
-    // Validate API key
+    // Validate API key and model
     const apiKey = process.env.GEMINI_API_KEY;
+    const modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
     
     if (!apiKey || apiKey === 'YOUR_GEMINI_API_KEY_HERE') {
       return {
@@ -45,7 +46,7 @@ export async function generateEmail(
     // Initialize Gemini AI
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ 
-      model: 'gemini-2.5-flash',
+      model: modelName,
     });
 
     // Construct the prompt
