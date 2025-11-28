@@ -4,11 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { requireDbUser } from '@/lib/auth/user';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
-
-export interface AgencyFiltersResponse {
-  types: string[];
-  states: string[];
-}
+import type { AgencyFiltersResponse } from '../types/agency-actions.types';
 
 /**
  * Get unique agency types and states from database for filters

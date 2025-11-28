@@ -5,40 +5,11 @@ import { requireDbUser } from '@/lib/auth/user';
 import { UserRole } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
-
-export interface GetAdminContactsParams {
-  page: number;
-  pageSize: number;
-  search?: string;
-  agencyId?: string;
-  state?: string;
-  type?: string;
-  sortBy?: 'firstName' | 'lastName' | 'createdAt';
-  sortOrder?: 'asc' | 'desc';
-}
-
-export interface AdminContactListItem {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  title: string | null;
-  createdAt: Date;
-  agency: {
-    id: string;
-    name: string;
-    state: string;
-    type: string;
-  };
-}
-
-export interface GetAdminContactsResponse {
-  contacts: AdminContactListItem[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+import type {
+  GetAdminContactsParams,
+  AdminContactListItem,
+  GetAdminContactsResponse,
+} from '../types/contact-admin.types';
 
 /**
  * Get all contacts for admin - Clean list view

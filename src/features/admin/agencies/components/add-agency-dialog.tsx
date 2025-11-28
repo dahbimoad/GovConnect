@@ -9,7 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Plus, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
-import { createAgency, type CreateAgencyInput } from '../actions/create-agency';
+import { createAgency } from '../actions/create-agency';
+import type { CreateAgencyInput } from '../types/agency-admin.types';
 
 const AGENCY_TYPES = [
   { value: 'city', label: 'City' },

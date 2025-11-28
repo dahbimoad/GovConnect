@@ -11,8 +11,11 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Plus, Loader2, Check, ChevronsUpDown, Building2, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
-import { createContact, type CreateContactInput } from '../actions/create-contact';
-import { getAgenciesForSelect, type AgencySelectItem } from '@/features/admin/agencies/actions/admin-agencies';
+import { createContact } from '../actions/create-contact';
+import { getAgenciesForSelect } from '@/features/admin/agencies/actions/admin-agencies';
+import type { AgencySelectItem } from '@/features/admin/agencies/types/agency-admin.types';
+import type { CreateContactInput } from '../types/contact-admin.types';
+import { PAGINATION } from '@/lib/constants/query';
 import { EMAIL_TYPES } from '@/lib/constants/email-types';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -46,7 +49,7 @@ export function AddContactDialog() {
   const fetchAgencies = async (search: string, page: number, append = false) => {
     setIsLoadingAgencies(true);
     try {
-      const response = await getAgenciesForSelect({ search, page, limit: 50 });
+      const response = await getAgenciesForSelect({ search, page, limit: PAGINATION.AGENCY_SELECT_LIMIT });
       
       if (response.status === 'SUCCESS' && response.data) {
         setAgencies(prev => append ? [...prev, ...response.data!.agencies] : response.data!.agencies);

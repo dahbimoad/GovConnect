@@ -1,9 +1,11 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getDailyUsage, type DailyUsageData } from '../actions/usage';
+import { getDailyUsage } from '../actions/usage';
 import { unlockContact } from '@/features/contacts/actions/contacts';
 import type { ActionsResponse } from '@/lib/types/actions.type';
+import { QUERY_STALE_TIME, QUERY_REFETCH_INTERVAL } from '@/lib/constants/query';
+import type { DailyUsageData } from '../types/usage-actions.types';
 
 /**
  * Hook to get current user's daily usage stats
@@ -16,10 +18,10 @@ export function useUsage(options?: { enabled?: boolean }) {
       const response = await getDailyUsage();
       return response;
     },
-    staleTime: 5000, // 5 seconds - more aggressive for real-time feel
-    refetchInterval: 15000, // Refetch every 15 seconds for near real-time updates
-    refetchOnWindowFocus: true, // Refetch when user returns to tab
-    enabled: options?.enabled ?? true, // Allow disabling the query
+    staleTime: QUERY_STALE_TIME.SHORT,
+    refetchInterval: QUERY_REFETCH_INTERVAL.MEDIUM,
+    refetchOnWindowFocus: true,
+    enabled: options?.enabled ?? true,
   });
 }
 
@@ -46,7 +48,7 @@ export function useCanUnlock() {
         data: null,
       };
     },
-    staleTime: 30000,
+    staleTime: QUERY_STALE_TIME.SHORT,
   });
 }
 

@@ -11,7 +11,8 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
-import { updateAgency, deleteAgency, type UpdateAgencyInput } from '../actions/update-delete-agency';
+import { updateAgency, deleteAgency } from '../actions/update-delete-agency';
+import type { UpdateAgencyInput } from '../types/agency-admin.types';
 import {
   MapPin,
   Globe,

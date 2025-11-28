@@ -5,31 +5,11 @@ import { requireDbUser } from '@/lib/auth/user';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 import { startOfDay, endOfDay, subDays } from 'date-fns';
-
-export interface UsageHistoryItem {
-  id: string;
-  contactName: string;
-  contactEmail: string;
-  agencyName: string;
-  agencyState: string;
-  unlockedAt: Date;
-}
-
-export interface GetUsageHistoryParams {
-  page: number;
-  pageSize: number;
-  startDate?: Date;
-  endDate?: Date;
-  search?: string;
-}
-
-export interface GetUsageHistoryResponse {
-  history: UsageHistoryItem[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+import type {
+  UsageHistoryItem,
+  GetUsageHistoryParams,
+  GetUsageHistoryResponse,
+} from '../types/settings-actions.types';
 
 /**
  * Get user's usage history with pagination and filters

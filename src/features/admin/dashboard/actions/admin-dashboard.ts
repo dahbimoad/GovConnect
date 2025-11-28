@@ -6,6 +6,7 @@ import { UserRole } from '@prisma/client';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { startOfMonth, endOfMonth, subMonths, format } from 'date-fns';
+import { PAGINATION } from '@/lib/constants/query';
 
 interface AdminStats {
   totalUsers: number;
@@ -158,9 +159,9 @@ export async function getAdminDashboardStats(): Promise<ActionsResponse<AdminSta
         },
       }),
       
-      // Recent users (last 5)
+      // Recent users
       prisma.user.findMany({
-        take: 5,
+        take: PAGINATION.SMALL_PAGE_SIZE,
         orderBy: {
           createdAt: 'desc',
         },
@@ -174,9 +175,9 @@ export async function getAdminDashboardStats(): Promise<ActionsResponse<AdminSta
         },
       }),
       
-      // Recent unlocks (last 10)
+      // Recent unlocks
       prisma.contactUnlock.findMany({
-        take: 10,
+        take: PAGINATION.DEFAULT_PAGE_SIZE,
         orderBy: {
           unlockedAt: 'desc',
         },
@@ -262,7 +263,7 @@ export async function getAdminDashboardStats(): Promise<ActionsResponse<AdminSta
       })
     );
 
-    // Top 5 agencies by unlock count
+    // Top agencies by unlock count
     const topAgencies = await prisma.contactUnlock.groupBy({
       by: ['contactId'],
       _count: {
@@ -273,7 +274,7 @@ export async function getAdminDashboardStats(): Promise<ActionsResponse<AdminSta
           id: 'desc',
         },
       },
-      take: 5,
+      take: PAGINATION.SMALL_PAGE_SIZE,
     });
 
     const topAgenciesByUnlocks = await Promise.all(
@@ -339,7 +340,7 @@ export async function getAdminDashboardStats(): Promise<ActionsResponse<AdminSta
       ENTERPRISE: unlocksByTierData.filter(u => u.user.tier === 'ENTERPRISE').length,
     };
 
-    // Geographic distribution - top 10 states by agency count
+    // Geographic distribution - top states by agency count
     const stateStats = await prisma.agency.groupBy({
       by: ['state'],
       _count: {
@@ -350,7 +351,7 @@ export async function getAdminDashboardStats(): Promise<ActionsResponse<AdminSta
           id: 'desc',
         },
       },
-      take: 10,
+      take: PAGINATION.DEFAULT_PAGE_SIZE,
     });
 
     const geographicDistribution = await Promise.all(

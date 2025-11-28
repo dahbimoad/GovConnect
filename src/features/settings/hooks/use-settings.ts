@@ -4,8 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import {
   getUserUsageHistory,
   getUserStats,
-  type GetUsageHistoryParams,
 } from '../actions/settings';
+import { QUERY_STALE_TIME } from '@/lib/constants/query';
+import type { GetUsageHistoryParams } from '../types/settings-actions.types';
 
 /**
  * Hook to fetch user's usage history
@@ -14,7 +15,7 @@ export function useUsageHistory(params: GetUsageHistoryParams) {
   return useQuery({
     queryKey: ['usage-history', params],
     queryFn: () => getUserUsageHistory(params),
-    staleTime: 60000, // 1 minute
+    staleTime: QUERY_STALE_TIME.MEDIUM,
   });
 }
 
@@ -25,6 +26,6 @@ export function useUserStats() {
   return useQuery({
     queryKey: ['user-stats'],
     queryFn: () => getUserStats(),
-    staleTime: 300000, // 5 minutes
+    staleTime: QUERY_STALE_TIME.LONG,
   });
 }

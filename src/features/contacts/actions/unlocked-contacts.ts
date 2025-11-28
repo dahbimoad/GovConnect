@@ -4,42 +4,11 @@ import { prisma } from '@/lib/prisma';
 import { requireDbUser } from '@/lib/auth/user';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
-
-export interface GetUnlockedContactsParams {
-  page: number;
-  pageSize: number;
-  search?: string;
-  agencyId?: string;
-  state?: string;
-  type?: string;
-  sortBy?: 'recent' | 'firstName' | 'lastName' | 'agency';
-  sortOrder?: 'asc' | 'desc';
-}
-
-export interface UnlockedContactItem {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string | null;
-  title: string | null;
-  department: string | null;
-  agency: {
-    id: string;
-    name: string;
-    state: string;
-    type: string;
-  };
-  unlockedAt: Date;
-}
-
-export interface GetUnlockedContactsResponse {
-  contacts: UnlockedContactItem[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+import type {
+  GetUnlockedContactsParams,
+  UnlockedContactItem,
+  GetUnlockedContactsResponse,
+} from '../types/contact-actions.types';
 
 /**
  * Get all contacts that the user has unlocked

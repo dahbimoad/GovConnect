@@ -2,8 +2,10 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { getContacts, unlockContact, type GetContactsParams, type GetContactsResponse, type UnlockContactResponse } from '../actions/contacts';
+import { getContacts, unlockContact } from '../actions/contacts';
 import type { ActionsResponse } from '@/lib/types/actions.type';
+import { QUERY_STALE_TIME } from '@/lib/constants/query';
+import type { GetContactsParams, GetContactsResponse, UnlockContactResponse } from '../types/contact-actions.types';
 
 /**
  * Hook to fetch contacts with filters
@@ -15,7 +17,7 @@ export function useContacts(params: GetContactsParams) {
       const response = await getContacts(params);
       return response;
     },
-    staleTime: 300000, // 5 minutes - contacts don't change frequently
+    staleTime: QUERY_STALE_TIME.LONG,
   });
 }
 

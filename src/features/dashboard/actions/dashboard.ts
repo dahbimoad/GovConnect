@@ -8,21 +8,9 @@
 import { requireDbUser } from '@/lib/auth/user';
 import { prisma } from '@/lib/prisma';
 import { getDailyUsage } from '@/features/usage/actions/usage';
+import { PAGINATION } from '@/lib/constants/query';
 import { startOfDay } from 'date-fns';
-
-export type DashboardStats = {
-  totalAgencies: number;
-  totalContacts: number;
-  unlockedToday: number;
-  remainingUnlocks: number;
-  tierLimit: number;
-  recentUnlocks: Array<{
-    id: string;
-    contactName: string;
-    agencyName: string;
-    unlockedAt: Date;
-  }>;
-};
+import type { DashboardStats } from '../types/dashboard-actions.types';
 
 export async function getDashboardStats(): Promise<DashboardStats> {
   const user = await requireDbUser();
@@ -59,7 +47,7 @@ export async function getDashboardStats(): Promise<DashboardStats> {
       orderBy: {
         unlockedAt: 'desc',
       },
-      take: 5,
+      take: PAGINATION.SMALL_PAGE_SIZE,
     }),
   ]);
 

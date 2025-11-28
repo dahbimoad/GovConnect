@@ -5,37 +5,14 @@ import { requireDbUser } from '@/lib/auth/user';
 import { UserRole } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
-
-export interface GetAdminAgenciesParams {
-  page: number;
-  pageSize: number;
-  search?: string;
-  state?: string;
-  type?: string;
-  sortBy?: 'name' | 'state' | 'type' | 'createdAt';
-  sortOrder?: 'asc' | 'desc';
-}
-
-export interface AdminAgencyListItem {
-  id: string;
-  name: string;
-  state: string;
-  stateCode: string | null;
-  type: string;
-  county: string | null;
-  createdAt: Date;
-  _count: {
-    contacts: number;
-  };
-}
-
-export interface GetAdminAgenciesResponse {
-  agencies: AdminAgencyListItem[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+import type {
+  GetAdminAgenciesParams,
+  AdminAgencyListItem,
+  GetAdminAgenciesResponse,
+  GetAgenciesForSelectParams,
+  AgencySelectItem,
+  GetAgenciesForSelectResponse,
+} from '../types/agency-admin.types';
 
 /**
  * Get all agencies for admin - Clean list view
@@ -184,29 +161,6 @@ export async function getAgencyDetails(
     console.error('Error fetching agency details:', error);
     return createErrorResponse('Failed to fetch agency details');
   }
-}
-
-export interface GetAgenciesForSelectParams {
-  search?: string;
-  page?: number;
-  limit?: number;
-}
-
-export interface AgencySelectItem {
-  id: string;
-  name: string;
-  state: string;
-  stateCode: string | null;
-  type: string;
-  county: string | null;
-}
-
-export interface GetAgenciesForSelectResponse {
-  agencies: AgencySelectItem[];
-  total: number;
-  page: number;
-  limit: number;
-  hasMore: boolean;
 }
 
 /**

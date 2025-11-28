@@ -32,42 +32,12 @@ function getTierLimit(tier: UserTier): number {
   }
 }
 
-export interface GetContactsParams {
-  page: number;
-  pageSize: number;
-  search?: string;
-  agencyId?: string;
-  state?: string;
-  type?: string;
-  sortBy?: 'firstName' | 'lastName' | 'title';
-  sortOrder?: 'asc' | 'desc';
-}
-
-export interface ContactListItem {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string | null;
-  title: string | null;
-  department: string | null;
-  agencyId: string;
-  agency: {
-    id: string;
-    name: string;
-    state: string;
-    type: string;
-  };
-  isUnlocked: boolean;
-}
-
-export interface GetContactsResponse {
-  contacts: ContactListItem[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+import type {
+  GetContactsParams,
+  ContactListItem,
+  GetContactsResponse,
+  UnlockContactResponse,
+} from '../types/contact-actions.types';
 
 /**
  * Get all contacts with pagination, search, and filters
@@ -164,12 +134,6 @@ export async function getContacts(
     console.error('Error fetching contacts:', error);
     return createErrorResponse('Failed to fetch contacts');
   }
-}
-
-export interface UnlockContactResponse {
-  contact: ContactListItem;
-  unlockCount: number;
-  remaining: number;
 }
 
 /**
