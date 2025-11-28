@@ -3,7 +3,7 @@
 import { prisma } from '@/lib/prisma';
 import { requireDbUser } from '@/lib/auth/user';
 import { revalidatePath } from 'next/cache';
-import { TIER_LIMITS } from '@/lib/config/env';
+import { TIER_LIMITS } from '@/lib/config';
 import { UserTier } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';

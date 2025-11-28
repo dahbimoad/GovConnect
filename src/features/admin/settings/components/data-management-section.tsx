@@ -36,10 +36,10 @@ import {
   importContacts,
 } from '../actions/admin-settings';
 import { getAgencyStates, getAgencyTypes } from '../actions/get-filter-options';
-import { IMPORT_CONFIG } from '@/lib/config/env';
+import { IMPORT_CONFIG } from '@/lib/config';
 
 // File size limit from environment config
-const MAX_FILE_SIZE = IMPORT_CONFIG.MAX_FILE_SIZE || 5 * 1024 * 1024;
+const MAX_FILE_SIZE = IMPORT_CONFIG.MAX_FILE_SIZE;
 
 export function DataManagementSection() {
   const [isExporting, setIsExporting] = useState<string | null>(null);

@@ -4,7 +4,7 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Building2, Users, Unlock, Clock, ArrowRight, Zap, Rocket, Crown } from 'lucide-react';
 import { UserRole, UserTier } from '@/lib/types/user.type';
-import { TIER_LIMITS } from '@/lib/config/env';
+import { TIER_LIMITS } from '@/lib/config';
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 import { MetricCard, SectionCard } from '@/components/ui/section-card';

@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { WebhookEvent } from '@clerk/nextjs/server';
 import { prisma } from '@/lib/prisma';
 import { UserRole, UserTier, isValidUserRole, isValidUserTier } from '@/lib/types/user.type';
-import { CLERK_CONFIG } from '@/lib/config/env';
+import { CLERK_CONFIG } from '@/lib/config';
 
 export async function POST(req: Request) {
     const WEBHOOK_SECRET = CLERK_CONFIG.webhookSecret;
