@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { getAdminDashboardStats } from '../actions/admin-dashboard';
+import { QUERY_STALE_TIME, QUERY_REFETCH_INTERVAL } from '@/lib/constants/query';
 
 export function useAdminDashboardStats() {
   return useQuery({
@@ -13,8 +14,8 @@ export function useAdminDashboardStats() {
       }
       return response.data;
     },
-    staleTime: 30000, // 30 seconds
-    refetchInterval: 60000, // Refetch every minute
+    staleTime: QUERY_STALE_TIME.SHORT,
+    refetchInterval: QUERY_REFETCH_INTERVAL.SLOW,
   });
 }
 

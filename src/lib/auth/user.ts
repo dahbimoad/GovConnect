@@ -151,51 +151,7 @@ export async function getOrCreateDbUser() {
     }
 }
 
-/**
- * Sync Clerk user updates to database
- * Call this when user data changes in Clerk (via webhook)
- * IMPORTANT: Only updates profile info, never role/tier
- */
-export async function syncUserToDb(clerkUserId: string) {
-    const clerkUser = await currentUser();
 
-    if (!clerkUser || clerkUser.id !== clerkUserId) {
-        return null;
-    }
-
-    const dbUser = await prisma.user.upsert({
-        where: { clerkId: clerkUserId },
-        update: {
-            email: clerkUser.emailAddresses[0]?.emailAddress || '',
-            firstName: clerkUser.firstName,
-            lastName: clerkUser.lastName,
-        },
-        create: {
-            clerkId: clerkUserId,
-            email: clerkUser.emailAddresses[0]?.emailAddress || '',
-            firstName: clerkUser.firstName,
-            lastName: clerkUser.lastName,
-            tier: UserTier.FREE,
-            role: UserRole.USER, // Default for new users
-        },
-    });
-
-    return dbUser;
-}
-
-/**
- * Require authentication - throw error if not authenticated
- * Use this in API routes and server actions
- */
-export async function requireAuth() {
-    const { userId } = await auth();
-
-    if (!userId) {
-        throw new Error('Unauthorized - Please sign in');
-    }
-
-    return userId;
-}
 
 /**
  * Get database user or throw error if not found

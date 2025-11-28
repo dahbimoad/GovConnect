@@ -332,7 +332,6 @@ export async function importContacts(
     let skipped = 0;
     const errors: string[] = [];
 
-    // ✅ Batch fetch all agencies upfront
     const agencyIds = [...new Set(records.map((r) => r.agencyId).filter(Boolean))];
     const agencies = await prisma.agency.findMany({
       where: { id: { in: agencyIds } },
@@ -340,7 +339,6 @@ export async function importContacts(
     });
     const agencyMap = new Map(agencies.map((a) => [a.id, true]));
 
-    // ✅ Batch fetch existing contacts
     const contactEmails = records.map((r) => r.email).filter(Boolean);
     const existingContacts = await prisma.contact.findMany({
       where: { email: { in: contactEmails } },
@@ -357,7 +355,6 @@ export async function importContacts(
       const row = records[i];
       const rowNumber = i + 2;
 
-      // ✅ Zod validation
       const validation = validateRow(contactImportSchema, row, rowNumber);
       
       if (!validation.success) {
@@ -382,10 +379,9 @@ export async function importContacts(
       }
 
       validatedRows.push({ rowNumber, data: validation.data });
-      existingContactsMap.set(contactKey, true); // Prevent duplicates within same import
+      existingContactsMap.set(contactKey, true);
     }
 
-    // ✅ Import in transaction (all or nothing per batch)
     if (validatedRows.length > 0) {
       try {
         await prisma.$transaction(
@@ -526,7 +522,6 @@ export async function importAgencies(
     let skipped = 0;
     const errors: string[] = [];
 
-    // ✅ Batch fetch existing agencies
     const agencyKeys = records
       .filter((r) => r.name && r.state)
       .map((r) => ({ name: r.name, state: r.state }));
@@ -539,14 +534,12 @@ export async function importAgencies(
       existingAgencies.map((a) => [`${a.name}:${a.state}`, true])
     );
 
-    // ✅ Validate all rows first
     const validatedRows: { rowNumber: number; data: AgencyImportRow }[] = [];
     
     for (let i = 0; i < records.length; i++) {
       const row = records[i];
       const rowNumber = i + 2;
 
-      // ✅ Zod validation
       const validation = validateRow(agencyImportSchema, row, rowNumber);
       
       if (!validation.success) {
@@ -564,10 +557,9 @@ export async function importAgencies(
       }
 
       validatedRows.push({ rowNumber, data: validation.data });
-      existingAgenciesMap.set(agencyKey, true); // Prevent duplicates within same import
+      existingAgenciesMap.set(agencyKey, true);
     }
 
-    // ✅ Import in transaction
     if (validatedRows.length > 0) {
       try {
         await prisma.$transaction(

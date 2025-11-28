@@ -57,7 +57,6 @@ export default async function ContactDetailPage({ params }: ContactDetailPagePro
     redirect('/contacts');
   }
 
-  // Await params in Next.js 15
   const { id } = await params;
 
   return (

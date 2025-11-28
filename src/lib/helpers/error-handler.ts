@@ -98,33 +98,6 @@ export function handleServerError<T>(
 }
 
 /**
- * Error handler specifically for CSV import operations
- */
-export function handleImportError(
-  error: unknown,
-  operation: 'contacts' | 'agencies'
-): ActionsResponse<never> {
-  if (error instanceof Error && error.message.includes('CSV')) {
-    return createErrorResponse(error.message);
-  }
-
-  return handleServerError(
-    error,
-    `Failed to import ${operation}. Please check your CSV format and try again.`
-  );
-}
-
-/**
- * Error handler for authentication operations
- */
-export function handleAuthError(error: unknown): ActionsResponse<never> {
-  return handleServerError(
-    error,
-    'Authentication failed. Please try again or contact support.'
-  );
-}
-
-/**
  * Error handler for Clerk API errors
  */
 export function handleClerkError(error: unknown): ActionsResponse<never> {

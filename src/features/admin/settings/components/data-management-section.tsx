@@ -36,10 +36,10 @@ import {
   importContacts,
 } from '../actions/admin-settings';
 import { getAgencyStates, getAgencyTypes } from '../actions/get-filter-options';
-import { IMPORT_CONFIG } from '@/lib/config/env';
+import { IMPORT_CONFIG } from '@/lib/config';
 
 // File size limit from environment config
-const MAX_FILE_SIZE = IMPORT_CONFIG.MAX_FILE_SIZE || 5 * 1024 * 1024;
+const MAX_FILE_SIZE = IMPORT_CONFIG.MAX_FILE_SIZE;
 
 export function DataManagementSection() {
   const [isExporting, setIsExporting] = useState<string | null>(null);
@@ -157,13 +157,11 @@ export function DataManagementSection() {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // ✅ Validate file type
     if (!file.name.endsWith('.csv')) {
       toast.error('Please select a valid CSV file');
       return;
     }
 
-    // ✅ Validate file size
     if (file.size > MAX_FILE_SIZE) {
       const maxSizeMB = (MAX_FILE_SIZE / (1024 * 1024)).toFixed(0);
       toast.error('File too large', {

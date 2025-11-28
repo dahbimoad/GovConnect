@@ -5,8 +5,8 @@ import {
   getImportHistory,
   getImportStats,
   deleteImportHistory,
-  type GetImportHistoryParams,
 } from '../actions/import-history';
+import type { GetImportHistoryParams } from '../types/import.types';
 
 export function useImportHistory(params: GetImportHistoryParams = {}) {
   return useQuery({

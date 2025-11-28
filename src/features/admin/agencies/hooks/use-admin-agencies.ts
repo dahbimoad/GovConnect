@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { getAdminAgencies, getAgencyDetails, type GetAdminAgenciesParams } from '../actions/admin-agencies';
+import { getAdminAgencies, getAgencyDetails } from '../actions/admin-agencies';
+import type { GetAdminAgenciesParams } from '../types/agency-admin.types';
 
 export function useAdminAgencies(params: GetAdminAgenciesParams) {
   return useQuery({

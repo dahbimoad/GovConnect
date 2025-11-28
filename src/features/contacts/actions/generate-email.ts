@@ -2,6 +2,7 @@
 
 import { ActionsResponse } from '@/lib/types/actions.type';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { AI_CONFIG } from '@/lib/config';
 
 interface GenerateEmailRequest {
   contactName: string;
@@ -30,11 +31,8 @@ export async function generateEmail(
   request: GenerateEmailRequest
 ): Promise<ActionsResponse<GenerateEmailResponse>> {
   try {
-    // Validate API key and model
-    const apiKey = process.env.GEMINI_API_KEY;
-    const modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-    
-    if (!apiKey || apiKey === 'YOUR_GEMINI_API_KEY_HERE') {
+    // Validate AI configuration
+    if (!AI_CONFIG.isConfigured) {
       return {
         status: 'ERROR',
         statusCode: 500,
@@ -44,9 +42,9 @@ export async function generateEmail(
     }
 
     // Initialize Gemini AI
-    const genAI = new GoogleGenerativeAI(apiKey);
+    const genAI = new GoogleGenerativeAI(AI_CONFIG.apiKey);
     const model = genAI.getGenerativeModel({ 
-      model: modelName,
+      model: AI_CONFIG.model,
     });
 
     // Construct the prompt

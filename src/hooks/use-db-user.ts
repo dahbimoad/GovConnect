@@ -5,10 +5,7 @@ import { User } from '@prisma/client';
 
 type DbUser = Pick<User, 'id' | 'email' | 'firstName' | 'lastName' | 'role' | 'tier' | 'createdAt'>;
 
-/**
- * Fetch current user from database (includes role and tier)
- * Use this in client components instead of Clerk's useUser when you need role/tier
- */
+
 async function fetchDbUser(): Promise<DbUser | null> {
     const response = await fetch('/api/user/me');
     
@@ -22,10 +19,7 @@ async function fetchDbUser(): Promise<DbUser | null> {
     return response.json();
 }
 
-/**
- * Hook to get current user with database fields (role, tier)
- * Returns { user, isLoading, error }
- */
+
 export function useDbUser() {
     return useQuery({
         queryKey: ['current-user'],

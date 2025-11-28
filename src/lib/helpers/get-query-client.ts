@@ -1,5 +1,5 @@
-import { isServer, QueryClient } from "@tanstack/react-query";
-import { CACHE_CONFIG } from "@/lib/config/env";
+import { isServer, QueryClient } from '@tanstack/react-query';
+import { CACHE_CONFIG } from '@/lib/config';
 
 function makeQueryClient() {
     return new QueryClient({

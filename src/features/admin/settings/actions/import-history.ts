@@ -5,40 +5,10 @@ import { requireDbUser } from '@/lib/auth/user';
 import { UserRole, Prisma } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
-
-export interface ImportHistoryRecord {
-  id: string;
-  importType: string;
-  status: string;
-  fileName: string | null;
-  totalRows: number;
-  imported: number;
-  skipped: number;
-  errors: string[];
-  fileSize: number | null;
-  duration: number | null;
-  createdAt: Date;
-  user: {
-    email: string;
-    firstName: string | null;
-    lastName: string | null;
-  };
-}
-
-export interface GetImportHistoryParams {
-  page?: number;
-  pageSize?: number;
-  importType?: 'CONTACTS' | 'AGENCIES';
-  status?: 'SUCCESS' | 'PARTIAL' | 'FAILED';
-}
-
-export interface GetImportHistoryResponse {
-  records: ImportHistoryRecord[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+import type {
+  GetImportHistoryParams,
+  GetImportHistoryResponse,
+} from '../types/import.types';
 
 /**
  * Get import history with pagination and filters

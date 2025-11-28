@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { upgradeUserTier } from '@/features/usage/actions/usage';
 import { UserTier } from '@/lib/types/user.type';
-import { TIER_LIMITS } from '@/lib/config/env';
+import { TIER_LIMITS } from '@/lib/config';
 import {
   Zap,
   TrendingUp,

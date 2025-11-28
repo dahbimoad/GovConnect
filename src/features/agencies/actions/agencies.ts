@@ -3,44 +3,14 @@
 import { prisma } from '@/lib/prisma';
 import { requireDbUser } from '@/lib/auth/user';
 import type { ActionsResponse } from '@/lib/types/actions.type';
-import type { Agency } from '@prisma/client';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
-
-export interface GetAgenciesParams {
-  page: number;
-  pageSize: number;
-  search?: string;
-  state?: string;
-  type?: string;
-  county?: string;
-  sortBy?: 'name' | 'state' | 'type' | 'population';
-  sortOrder?: 'asc' | 'desc';
-}
-
-export interface AgencyListItem {
-  id: string;
-  name: string;
-  state: string;
-  stateCode: string | null;
-  type: string;
-  population: number | null;
-  county: string | null;
-  website: string | null;
-  phone: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-  _count?: {
-    contacts: number;
-  };
-}
-
-export interface GetAgenciesResponse {
-  agencies: AgencyListItem[];
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-}
+import type {
+  GetAgenciesParams,
+  AgencyListItem,
+  GetAgenciesResponse,
+  GetAgencyByIdParams,
+  AgencyWithContactsResponse,
+} from '../types/agency-actions.types';
 
 /**
  * Get all agencies with pagination, search, and filters
@@ -118,33 +88,6 @@ export async function getAgencies(
     console.error('Error fetching agencies:', error);
     return createErrorResponse('Failed to fetch agencies');
   }
-}
-
-export interface GetAgencyByIdParams {
-  agencyId: string;
-  page?: number;
-  pageSize?: number;
-  search?: string;
-}
-
-export interface AgencyWithContactsResponse {
-  agency: Agency;
-  contacts: Array<{
-    id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string | null;
-    title: string | null;
-    department: string | null;
-    isUnlocked: boolean;
-  }>;
-  pagination: {
-    total: number;
-    page: number;
-    pageSize: number;
-    totalPages: number;
-  };
 }
 
 /**

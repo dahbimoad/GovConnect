@@ -1,8 +1,10 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { getAgencies, getAgencyById, type GetAgenciesParams, type GetAgenciesResponse } from '../actions/agencies';
+import { getAgencies, getAgencyById } from '../actions/agencies';
 import type { ActionsResponse } from '@/lib/types/actions.type';
+import { QUERY_STALE_TIME } from '@/lib/constants/query';
+import type { GetAgenciesParams, GetAgenciesResponse } from '../types/agency-actions.types';
 
 /**
  * Hook to fetch agencies with filters
@@ -14,7 +16,7 @@ export function useAgencies(params: GetAgenciesParams) {
       const response = await getAgencies(params);
       return response;
     },
-    staleTime: 300000, // 5 minutes
+    staleTime: QUERY_STALE_TIME.LONG,
   });
 }
 
@@ -25,7 +27,7 @@ export function useAgencyById(params: { agencyId: string; page?: number; pageSiz
   return useQuery({
     queryKey: ['agency', params.agencyId, params.page, params.pageSize, params.search],
     queryFn: () => getAgencyById(params),
-    staleTime: 300000, // 5 minutes
+    staleTime: QUERY_STALE_TIME.LONG,
     enabled: !!params.agencyId,
   });
 }

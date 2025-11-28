@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { getAdminContacts, getContactDetails, type GetAdminContactsParams } from '../actions/admin-contacts';
+import { getAdminContacts, getContactDetails } from '../actions/admin-contacts';
+import type { GetAdminContactsParams } from '../types/contact-admin.types';
 
 export function useAdminContacts(params: GetAdminContactsParams) {
   return useQuery({

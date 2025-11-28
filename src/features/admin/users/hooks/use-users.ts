@@ -18,6 +18,7 @@ import type {
     UpdateUserTierInput,
     UpdateUserStatusInput,
 } from '../types/user-management.types';
+import { QUERY_STALE_TIME } from '@/lib/constants/query';
 
 /**
  * Hook to fetch users with pagination, search, and filters
@@ -32,7 +33,7 @@ export function useUsers(params: GetUsersParams) {
             }
             return response.data;
         },
-        staleTime: 1000 * 60 * 1, // 1 minute
+        staleTime: QUERY_STALE_TIME.MEDIUM,
     });
 }
 

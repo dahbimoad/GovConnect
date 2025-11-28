@@ -2,10 +2,11 @@
 
 import { prisma } from '@/lib/prisma';
 import { requireDbUser } from '@/lib/auth/user';
-import { TIER_LIMITS } from '@/lib/config/env';
+import { TIER_LIMITS } from '@/lib/config';
 import { UserTier } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
+import type { DailyUsageData, UnlockCheckData } from '../types/usage-actions.types';
 
 /**
  * Get today's date in YYYY-MM-DD format (UTC)
@@ -29,13 +30,6 @@ function getTierLimit(tier: UserTier): number {
     default:
       return TIER_LIMITS.FREE;
   }
-}
-
-export interface DailyUsageData {
-  unlockCount: number;
-  limit: number;
-  remaining: number;
-  date: Date;
 }
 
 /**
@@ -70,13 +64,6 @@ export async function getDailyUsage(): Promise<ActionsResponse<DailyUsageData>> 
     console.error('Error getting daily usage:', error);
     return createErrorResponse('Failed to get daily usage');
   }
-}
-
-export interface UnlockCheckData {
-  canUnlock: boolean;
-  reason?: string;
-  unlockCount: number;
-  limit: number;
 }
 
 /**

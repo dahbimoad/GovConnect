@@ -8,7 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useState, useEffect, useMemo } from 'react';
-import { getAgenciesForSelect, type AgencySelectItem } from '@/features/admin/agencies/actions/admin-agencies';
+import { getAgenciesForSelect } from '@/features/admin/agencies/actions/admin-agencies';
+import type { AgencySelectItem } from '@/features/admin/agencies/types/agency-admin.types';
+import { PAGINATION } from '@/lib/constants/query';
 import {
   Command,
   CommandEmpty,
@@ -35,7 +37,8 @@ import { EMAIL_TYPES, getEmailTypeDetails } from '@/lib/constants/email-types';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
-import { updateContact, deleteContact, type UpdateContactInput } from '../actions/update-delete-contact';
+import { updateContact, deleteContact } from '../actions/update-delete-contact';
+import type { UpdateContactInput } from '../types/contact-admin.types';
 import Link from 'next/link';
 import {
   User,
@@ -121,7 +124,7 @@ export function ContactDetailView({ contactId }: ContactDetailViewProps) {
   const fetchAgencies = async (search: string, page: number, append = false) => {
     setIsLoadingAgencies(true);
     try {
-      const response = await getAgenciesForSelect({ search, page, limit: 50 });
+      const response = await getAgenciesForSelect({ search, page, limit: PAGINATION.AGENCY_SELECT_LIMIT });
       
       if (response.status === 'SUCCESS' && response.data) {
         setAgencies(prev => append ? [...prev, ...response.data!.agencies] : response.data!.agencies);

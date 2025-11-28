@@ -11,7 +11,6 @@ import { SectionCard } from '@/components/ui/section-card';
 export default async function AdminUsersPage() {
     const user = await requireDbUser();
 
-    // Only admins can access this page
     if (user.role !== UserRole.ADMIN) {
         redirect('/dashboard');
     }

@@ -8,6 +8,7 @@ import { UserRole, UserStatus } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 import { handleServerError, handleClerkError } from '@/lib/helpers/error-handler';
+import { CLERK_CONFIG, APP_CONFIG } from '@/lib/config';
 import type {
     GetUsersParams,
     GetUsersResponse,
@@ -20,7 +21,7 @@ import type {
 
 // Initialize Clerk client
 const clerkClient = createClerkClient({
-    secretKey: process.env.CLERK_SECRET_KEY,
+    secretKey: CLERK_CONFIG.secretKey,
 });
 
 /**
@@ -142,7 +143,7 @@ export async function createUser(
         try {
             invitation = await clerkClient.invitations.createInvitation({
                 emailAddress: email,
-                redirectUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/sign-up`,
+                redirectUrl: `${APP_CONFIG.url}/sign-up`,
                 publicMetadata: {
                     firstName,
                     lastName,
@@ -170,7 +171,7 @@ export async function createUser(
                     // Try creating invitation again
                     invitation = await clerkClient.invitations.createInvitation({
                         emailAddress: email,
-                        redirectUrl: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/sign-up`,
+                        redirectUrl: `${APP_CONFIG.url}/sign-up`,
                         publicMetadata: {
                             firstName,
                             lastName,
