@@ -10,12 +10,6 @@ export const QUERY_STALE_TIME = {
   VERY_LONG: 600_000, // 10 minutes
 } as const;
 
-export const QUERY_GC_TIME = {
-  SHORT: 60_000, // 1 minute
-  MEDIUM: 300_000, // 5 minutes
-  LONG: 600_000, // 10 minutes
-} as const;
-
 export const QUERY_REFETCH_INTERVAL = {
   FAST: 5_000, // 5 seconds
   MEDIUM: 15_000, // 15 seconds

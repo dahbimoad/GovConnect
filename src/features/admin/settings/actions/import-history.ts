@@ -6,7 +6,6 @@ import { UserRole, Prisma } from '@prisma/client';
 import type { ActionsResponse } from '@/lib/types/actions.type';
 import { createErrorResponse, createSuccessResponse } from '@/lib/helpers/action-response';
 import type {
-  ImportHistoryRecord,
   GetImportHistoryParams,
   GetImportHistoryResponse,
 } from '../types/import.types';

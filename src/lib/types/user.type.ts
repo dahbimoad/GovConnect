@@ -23,18 +23,3 @@ export function isValidUserRole(role: string): role is UserRole {
 export function isValidUserTier(tier: string): tier is UserTier {
   return Object.values(UserTier).includes(tier as UserTier);
 }
-
-// Daily usage tracking
-export type UserUsage = {
-  userId: string;
-  date: string;
-  contactsUnlocked: number;
-  limit: number;
-};
-
-// User with daily usage information included
-export type UserWithUsage = User & {
-  todayUsage: number;
-  dailyLimit: number;
-  remainingUnlocks: number;
-};

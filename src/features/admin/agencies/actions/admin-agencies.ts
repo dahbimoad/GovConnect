@@ -10,7 +10,6 @@ import type {
   AdminAgencyListItem,
   GetAdminAgenciesResponse,
   GetAgenciesForSelectParams,
-  AgencySelectItem,
   GetAgenciesForSelectResponse,
 } from '../types/agency-admin.types';
 

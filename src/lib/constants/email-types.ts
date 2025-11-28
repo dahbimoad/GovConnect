@@ -35,8 +35,6 @@ export const EMAIL_TYPES = [
   },
 ] as const;
 
-export type EmailType = typeof EMAIL_TYPES[number]['value'];
-
 export const EMAIL_TYPE_VALUES = EMAIL_TYPES.map(t => t.value);
 
 /**

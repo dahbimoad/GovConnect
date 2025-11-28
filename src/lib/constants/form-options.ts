@@ -60,6 +60,3 @@ export const US_STATES = [
   'Wisconsin',
   'Wyoming',
 ] as const;
-
-export type AgencyType = (typeof AGENCY_TYPES)[number]['value'];
-export type USState = (typeof US_STATES)[number];
