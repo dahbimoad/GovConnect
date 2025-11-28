@@ -1,9 +1,8 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import dynamic from 'next/dynamic';
 import type { ApexOptions } from 'apexcharts';
-import { Activity, Unlock } from 'lucide-react';
+import { Activity } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
@@ -111,23 +110,14 @@ export function UnlockActivityChart({ data, totalUnlocksThisWeek, topAgencies, t
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Unlock className="h-5 w-5 text-primary" />
-            <div>
-              <CardTitle>Contact Unlocks</CardTitle>
-              <CardDescription>Daily unlock activity over the last 7 days</CardDescription>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 text-primary">
-            <Activity className="h-4 w-4" />
-            <span className="text-sm font-medium">{totalUnlocksThisWeek} this week</span>
-          </div>
+    <>
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm text-muted-foreground">Daily unlock activity over the last 7 days</p>
+        <div className="flex items-center gap-2 text-primary bg-primary/10 px-3 py-1.5 rounded-lg">
+          <Activity className="h-4 w-4" />
+          <span className="text-sm font-semibold">{totalUnlocksThisWeek} this week</span>
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
         <div className="-ml-4">
           <Chart options={options} series={series} type="bar" height={220} />
         </div>
@@ -176,8 +166,7 @@ export function UnlockActivityChart({ data, totalUnlocksThisWeek, topAgencies, t
             <UnlocksByTierChart data={unlocksByTier} isDark={isDark} />
           </div>
         </div>
-      </CardContent>
-    </Card>
+    </>
   );
 }
 
@@ -196,7 +185,7 @@ function TopAgenciesRanking({ data }: { data: { agencyName: string; unlocks: num
         
         return (
           <div
-            key={agency.agencyName}
+            key={`agency-${index}-${agency.agencyName}`}
             className="group relative flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-all duration-200 border border-transparent hover:border-blue-200 dark:hover:border-blue-800"
           >
             {/* Rank Badge */}
@@ -258,7 +247,7 @@ function TopRegionsRanking({ data }: { data: { state: string; unlocks: number }[
         
         return (
           <div
-            key={region.state}
+            key={`region-${index}-${region.state}`}
             className="group relative flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-all duration-200 border border-transparent hover:border-green-200 dark:hover:border-green-800"
           >
             {/* Rank Badge */}

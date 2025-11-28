@@ -1,6 +1,6 @@
 import { UserTier } from '@prisma/client';
 import { Badge } from '@/components/ui/badge';
-import { Star, Zap, Crown } from 'lucide-react';
+import { Zap, Rocket, Crown } from 'lucide-react';
 
 interface UserTierBadgeProps {
     tier: UserTier;
@@ -9,7 +9,7 @@ interface UserTierBadgeProps {
 export function UserTierBadge({ tier }: UserTierBadgeProps) {
     if (tier === UserTier.ENTERPRISE) {
         return (
-            <Badge variant="default" className="gap-1 bg-purple-600 hover:bg-purple-700">
+            <Badge className="gap-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20">
                 <Crown className="h-3 w-3" />
                 Enterprise
             </Badge>
@@ -18,16 +18,16 @@ export function UserTierBadge({ tier }: UserTierBadgeProps) {
 
     if (tier === UserTier.PRO) {
         return (
-            <Badge variant="default" className="gap-1 bg-blue-600 hover:bg-blue-700">
-                <Zap className="h-3 w-3" />
+            <Badge className="gap-1 bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20">
+                <Rocket className="h-3 w-3" />
                 Pro
             </Badge>
         );
     }
 
     return (
-        <Badge variant="outline" className="gap-1">
-            <Star className="h-3 w-3" />
+        <Badge className="gap-1 bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20">
+            <Zap className="h-3 w-3" />
             Free
         </Badge>
     );

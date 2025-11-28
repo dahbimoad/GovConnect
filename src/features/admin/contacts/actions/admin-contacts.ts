@@ -11,6 +11,8 @@ export interface GetAdminContactsParams {
   pageSize: number;
   search?: string;
   agencyId?: string;
+  state?: string;
+  type?: string;
   sortBy?: 'firstName' | 'lastName' | 'createdAt';
   sortOrder?: 'asc' | 'desc';
 }
@@ -56,6 +58,8 @@ export async function getAdminContacts(
       pageSize,
       search,
       agencyId,
+      state,
+      type,
       sortBy = 'lastName',
       sortOrder = 'asc',
     } = params;
@@ -75,21 +79,31 @@ export async function getAdminContacts(
             { lastName: { contains: word, mode: 'insensitive' } },
             { email: { contains: word, mode: 'insensitive' } },
             { title: { contains: word, mode: 'insensitive' } },
+            { agency: { name: { contains: word, mode: 'insensitive' } } },
           ],
         }));
       } else {
-        // Single word: search in any field
+        // Single word: search in any field including agency name
         where.OR = [
           { firstName: { contains: search, mode: 'insensitive' } },
           { lastName: { contains: search, mode: 'insensitive' } },
           { email: { contains: search, mode: 'insensitive' } },
           { title: { contains: search, mode: 'insensitive' } },
+          { agency: { name: { contains: search, mode: 'insensitive' } } },
         ];
       }
     }
 
     if (agencyId) {
       where.agencyId = agencyId;
+    }
+
+    if (state) {
+      where.agency = { ...where.agency, state };
+    }
+
+    if (type) {
+      where.agency = { ...where.agency, type };
     }
 
     const [contacts, total] = await Promise.all([

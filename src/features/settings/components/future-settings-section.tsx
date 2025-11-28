@@ -1,17 +1,17 @@
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Bell, Moon, Download, Lock } from 'lucide-react';
+import { Bell, Moon, Download, Lock, Settings } from 'lucide-react';
+import { SectionCard } from '@/components/ui/section-card';
 import { Badge } from '@/components/ui/badge';
 
 export function FutureSettingsSection() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Additional Settings</CardTitle>
-        <CardDescription>More customization options coming soon</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <SectionCard
+      title="Additional Settings"
+      icon={Settings}
+      iconColor="violet"
+      description="More customization options coming soon"
+    >
         {/* Notifications */}
         <div className="flex items-start gap-3 p-4 rounded-lg border bg-muted/30">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
@@ -75,7 +75,6 @@ export function FutureSettingsSection() {
             </p>
           </div>
         </div>
-      </CardContent>
-    </Card>
+    </SectionCard>
   );
 }

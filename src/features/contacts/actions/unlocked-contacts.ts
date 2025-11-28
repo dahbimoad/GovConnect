@@ -10,6 +10,8 @@ export interface GetUnlockedContactsParams {
   pageSize: number;
   search?: string;
   agencyId?: string;
+  state?: string;
+  type?: string;
   sortBy?: 'recent' | 'firstName' | 'lastName' | 'agency';
   sortOrder?: 'asc' | 'desc';
 }
@@ -54,6 +56,8 @@ export async function getUnlockedContacts(
       pageSize,
       search,
       agencyId,
+      state,
+      type,
       sortBy = 'recent',
       sortOrder = 'desc',
     } = params;
@@ -65,7 +69,7 @@ export async function getUnlockedContacts(
     };
 
     // Add search filters if provided
-    if (search || agencyId) {
+    if (search || agencyId || state || type) {
       where.contact = {};
       
       if (search) {
@@ -75,11 +79,22 @@ export async function getUnlockedContacts(
           { email: { contains: search, mode: 'insensitive' } },
           { title: { contains: search, mode: 'insensitive' } },
           { department: { contains: search, mode: 'insensitive' } },
+          { agency: { name: { contains: search, mode: 'insensitive' } } },
         ];
       }
 
       if (agencyId) {
         where.contact.agencyId = agencyId;
+      }
+
+      if (state || type) {
+        where.contact.agency = { ...where.contact.agency };
+        if (state) {
+          where.contact.agency.state = state;
+        }
+        if (type) {
+          where.contact.agency.type = type;
+        }
       }
     }
 

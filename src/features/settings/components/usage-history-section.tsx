@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { SectionCard } from '@/components/ui/section-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -31,12 +31,12 @@ import {
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import type { DateRange } from 'react-day-picker';
 
 export function UsageHistorySection() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [startDate, setStartDate] = useState<Date | undefined>();
-  const [endDate, setEndDate] = useState<Date | undefined>();
+  const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const [isExporting, setIsExporting] = useState(false);
 
   const pageSize = 10;
@@ -44,8 +44,8 @@ export function UsageHistorySection() {
   const { data: response, isLoading } = useUsageHistory({
     page,
     pageSize,
-    startDate,
-    endDate,
+    startDate: dateRange?.from,
+    endDate: dateRange?.to,
     search: search || undefined,
   });
 
@@ -59,7 +59,10 @@ export function UsageHistorySection() {
   const handleExport = async () => {
     setIsExporting(true);
     try {
-      const response = await exportUsageHistory({ startDate, endDate });
+      const response = await exportUsageHistory({ 
+        startDate: dateRange?.from, 
+        endDate: dateRange?.to 
+      });
 
       if (response.status === 'ERROR') {
         throw new Error(response.message);
@@ -88,47 +91,43 @@ export function UsageHistorySection() {
 
   const clearFilters = () => {
     setSearch('');
-    setStartDate(undefined);
-    setEndDate(undefined);
+    setDateRange(undefined);
     setPage(1);
   };
 
-  const hasFilters = search || startDate || endDate;
+  const hasFilters = search || dateRange?.from || dateRange?.to;
+
+  const headerAction = (
+    <div className="flex items-center gap-2">
+      {data && data.total > 0 && (
+        <Badge variant="secondary" className="text-xs">
+          {data.total} {data.total === 1 ? 'unlock' : 'unlocks'}
+        </Badge>
+      )}
+      <Button
+        onClick={handleExport}
+        disabled={isExporting || !data || data.total === 0}
+        variant="outline"
+        size="sm"
+      >
+        {isExporting ? (
+          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+        ) : (
+          <Download className="h-4 w-4 mr-2" />
+        )}
+        {isExporting ? 'Exporting...' : 'Export CSV'}
+      </Button>
+    </div>
+  );
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <History className="h-5 w-5" />
-              Usage History
-            </CardTitle>
-            <CardDescription>View all contacts you&apos;ve unlocked</CardDescription>
-          </div>
-          <div className="flex items-center gap-2">
-            {data && data.total > 0 && (
-              <Badge variant="secondary" className="text-xs">
-                {data.total} {data.total === 1 ? 'unlock' : 'unlocks'}
-              </Badge>
-            )}
-            <Button
-              onClick={handleExport}
-              disabled={isExporting || !data || data.total === 0}
-              variant="outline"
-              size="sm"
-            >
-              {isExporting ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <Download className="h-4 w-4 mr-2" />
-              )}
-              {isExporting ? 'Exporting...' : 'Export CSV'}
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <SectionCard
+      title="Usage History"
+      icon={History}
+      iconColor="indigo"
+      description="View all contacts you've unlocked"
+      action={headerAction}
+    >
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Search */}
@@ -142,49 +141,37 @@ export function UsageHistorySection() {
             />
           </div>
 
-          {/* Start Date */}
+          {/* Date Range Picker */}
           <Popover>
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
                 className={cn(
-                  'justify-start text-left font-normal min-w-[140px]',
-                  !startDate && 'text-muted-foreground'
+                  'justify-start text-left font-normal min-w-[240px]',
+                  !dateRange && 'text-muted-foreground'
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
-                {startDate ? format(startDate, 'MMM dd, yyyy') : 'Start date'}
+                {dateRange?.from ? (
+                  dateRange.to ? (
+                    <>
+                      {format(dateRange.from, 'MMM dd, yyyy')} -{' '}
+                      {format(dateRange.to, 'MMM dd, yyyy')}
+                    </>
+                  ) : (
+                    format(dateRange.from, 'MMM dd, yyyy')
+                  )
+                ) : (
+                  'Pick a date range'
+                )}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
               <Calendar
-                mode="single"
-                selected={startDate}
-                onSelect={setStartDate}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-
-          {/* End Date */}
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className={cn(
-                  'justify-start text-left font-normal min-w-[140px]',
-                  !endDate && 'text-muted-foreground'
-                )}
-              >
-                <CalendarIcon className="mr-2 h-4 w-4" />
-                {endDate ? format(endDate, 'MMM dd, yyyy') : 'End date'}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                selected={endDate}
-                onSelect={setEndDate}
+                mode="range"
+                selected={dateRange}
+                onSelect={setDateRange}
+                numberOfMonths={2}
                 initialFocus
               />
             </PopoverContent>
@@ -304,7 +291,6 @@ export function UsageHistorySection() {
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+    </SectionCard>
   );
 }

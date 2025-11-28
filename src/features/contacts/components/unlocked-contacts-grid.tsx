@@ -13,6 +13,7 @@ import {
   ArrowUpDown,
   ExternalLink,
   X,
+  Sparkles,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -26,12 +27,16 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUnlockedContacts } from '../hooks/use-unlocked-contacts';
+import { useAgencyFilters } from '../../agencies/hooks/use-agency-filters';
 import { formatDistanceToNow } from 'date-fns';
+import { AIEmailGenerator } from './ai-email-generator';
 
 export function UnlockedContactsGrid() {
   const router = useRouter();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [stateFilter, setStateFilter] = useState<string>('ALL');
+  const [typeFilter, setTypeFilter] = useState<string>('ALL');
   const [sortBy, setSortBy] = useState<'recent' | 'firstName' | 'lastName' | 'agency'>('recent');
 
   const pageSize = 12;
@@ -40,9 +45,14 @@ export function UnlockedContactsGrid() {
     page,
     pageSize,
     search: search || undefined,
+    state: stateFilter !== 'ALL' ? stateFilter : undefined,
+    type: typeFilter !== 'ALL' ? typeFilter : undefined,
     sortBy,
     sortOrder: sortBy === 'recent' ? 'desc' : 'asc',
   });
+
+  const { data: filtersResponse } = useAgencyFilters();
+  const filters = filtersResponse?.status === 'SUCCESS' ? filtersResponse.data : null;
 
   const data = response?.status === 'SUCCESS' ? response.data : null;
 
@@ -81,12 +91,15 @@ export function UnlockedContactsGrid() {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" aria-hidden="true" />
             <Input
-              placeholder="Search your unlocked contacts..."
+              placeholder="Search by name, email, title, agency..."
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="pl-10 h-11"
+              aria-label="Search unlocked contacts by name, email, title, or agency"
+              role="searchbox"
+              type="search"
             />
             {search && (
               <Button
@@ -100,6 +113,32 @@ export function UnlockedContactsGrid() {
             )}
           </div>
           <div className="flex gap-2">
+            <Select value={stateFilter} onValueChange={(value) => { setStateFilter(value); setPage(1); }}>
+              <SelectTrigger className="w-full sm:w-[140px] h-11" aria-label="Filter by state">
+                <SelectValue placeholder="State" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All States</SelectItem>
+                {filters?.states.map((state) => (
+                  <SelectItem key={state} value={state}>
+                    {state}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={typeFilter} onValueChange={(value) => { setTypeFilter(value); setPage(1); }}>
+              <SelectTrigger className="w-full sm:w-[140px] h-11" aria-label="Filter by agency type">
+                <SelectValue placeholder="Type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Types</SelectItem>
+                {filters?.types.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {type}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Select value={sortBy} onValueChange={handleSortChange}>
               <SelectTrigger className="w-full sm:w-[200px] h-11">
                 <ArrowUpDown className="h-4 w-4 mr-2" />
@@ -163,8 +202,8 @@ export function UnlockedContactsGrid() {
             </div>
             <h3 className="text-lg font-semibold mb-2">No Unlocked Contacts Yet</h3>
             <p className="text-sm text-muted-foreground text-center max-w-sm mb-6">
-              {search
-                ? 'No contacts match your search. Try different keywords.'
+              {search || stateFilter !== 'ALL' || typeFilter !== 'ALL'
+                ? 'No contacts match your search or filters. Try adjusting them.'
                 : 'Start unlocking contacts by browsing agencies and clicking the unlock button on contacts you need.'}
             </p>
             {!search && (
@@ -204,39 +243,45 @@ export function UnlockedContactsGrid() {
                 </div>
               </CardHeader>
 
-              <CardContent className="space-y-4">
-                {/* Department */}
-                {contact.department && (
-                  <div className="text-sm text-muted-foreground">
-                    <span className="font-medium">Department:</span> {contact.department}
-                  </div>
-                )}
+              <CardContent className="space-y-4 flex flex-col">
+                {/* Contact Info Section */}
+                <div className="space-y-4 flex-1">
+                  {/* Department */}
+                  {contact.department && (
+                    <div className="text-sm text-muted-foreground">
+                      <span className="font-medium">Department:</span> {contact.department}
+                    </div>
+                  )}
 
-                {/* Email */}
-                <div className="space-y-1">
-                  <a
-                    href={`mailto:${contact.email}`}
-                    className="flex items-center gap-2 text-sm text-primary hover:underline group/email"
-                  >
-                    <Mail className="h-4 w-4 flex-shrink-0" />
-                    <span className="truncate">{contact.email}</span>
-                  </a>
-                </div>
-
-                {/* Phone */}
-                {contact.phone && (
+                  {/* Email */}
                   <div className="space-y-1">
                     <a
-                      href={`tel:${contact.phone}`}
-                      className="flex items-center gap-2 text-sm text-primary hover:underline group/phone"
+                      href={`mailto:${contact.email}`}
+                      className="flex items-center gap-2 text-sm text-primary hover:underline group/email"
                     >
-                      <Phone className="h-4 w-4 flex-shrink-0" />
-                      <span>{contact.phone}</span>
+                      <Mail className="h-4 w-4 flex-shrink-0" />
+                      <span className="truncate">{contact.email}</span>
                     </a>
                   </div>
-                )}
 
-                <div className="pt-3 border-t space-y-3">
+                  {/* Phone */}
+                  {contact.phone ? (
+                    <div className="space-y-1">
+                      <a
+                        href={`tel:${contact.phone}`}
+                        className="flex items-center gap-2 text-sm text-primary hover:underline group/phone"
+                      >
+                        <Phone className="h-4 w-4 flex-shrink-0" />
+                        <span>{contact.phone}</span>
+                      </a>
+                    </div>
+                  ) : (
+                    <div className="h-6" />
+                  )}
+                </div>
+
+                {/* Agency & Actions Section - Always at the bottom */}
+                <div className="pt-3 border-t space-y-3 mt-auto">
                   {/* Agency */}
                   <button
                     onClick={() => navigateToAgency(contact.agency.id)}
@@ -259,6 +304,32 @@ export function UnlockedContactsGrid() {
                     <Clock className="h-3 w-3" />
                     <span>Unlocked {formatDistanceToNow(contact.unlockedAt, { addSuffix: true })}</span>
                   </div>
+
+                  {/* AI Email Generator */}
+                  <AIEmailGenerator 
+                    contact={{
+                      firstName: contact.firstName,
+                      lastName: contact.lastName,
+                      title: contact.title,
+                      department: contact.department,
+                      email: contact.email,
+                      agency: {
+                        name: contact.agency.name,
+                        state: contact.agency.state,
+                        type: contact.agency.type,
+                      }
+                    }}
+                    trigger={
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full group/ai hover:bg-primary/5 hover:text-primary hover:border-primary/50 transition-all"
+                      >
+                        <Sparkles className="h-4 w-4 mr-2 group-hover/ai:animate-pulse" />
+                        Generate AI Email
+                      </Button>
+                    }
+                  />
                 </div>
               </CardContent>
             </Card>

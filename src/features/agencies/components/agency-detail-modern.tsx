@@ -20,6 +20,13 @@ import {
   Unlock,
 } from 'lucide-react';
 import { useCanUnlock, useUnlockContact } from '@/features/usage/hooks/use-usage';
+import { UpgradeModal } from '@/components/upgrade-modal';
+import { upgradeUserTier } from '@/features/usage/actions/usage';
+import { useDbUser } from '@/hooks/use-db-user';
+import { TIER_LIMITS } from '@/lib/config/env';
+import { UserTier } from '@/lib/types/user.type';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 interface AgencyDetailModernProps {
   agencyId: string;
@@ -29,6 +36,10 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
   const [searchContact, setSearchContact] = useState('');
   const [page, setPage] = useState(1);
   const [unlockingContactId, setUnlockingContactId] = useState<string | null>(null);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  
+  const queryClient = useQueryClient();
+  const { data: user } = useDbUser();
   
   const pageSize = 12;
   
@@ -60,23 +71,22 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
     );
   }
 
-  if (!response || response.status !== 'SUCCESS' || !response.data) {
+  if (!response || response.status !== 'SUCCESS' || !response.data?.agency) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <p className="text-muted-foreground">Failed to load agency details</p>
+      <div className="flex flex-col items-center justify-center py-12 space-y-4">
+        <Building2 className="h-12 w-12 text-muted-foreground" />
+        <div className="text-center space-y-2">
+          <h3 className="text-lg font-semibold">Agency not found</h3>
+        </div>
+        <Button onClick={() => window.location.href = '/agencies'} variant="outline" className="gap-2">
+          <Building2 className="h-4 w-4" />
+          Back to Agencies
+        </Button>
       </div>
     );
   }
 
   const { agency, contacts, pagination } = response.data;
-  
-  if (!agency) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <p className="text-muted-foreground">Agency not found</p>
-      </div>
-    );
-  }
 
   const canUnlock = canUnlockResponse?.status === 'SUCCESS' && canUnlockResponse.data ? canUnlockResponse.data.canUnlock : false;
 
@@ -86,14 +96,48 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
   };
 
   const handleUnlock = async (contactId: string) => {
+    // Check if user can unlock
+    if (!canUnlock) {
+      setShowUpgradeModal(true);
+      return;
+    }
+
     setUnlockingContactId(contactId);
     try {
       await unlockMutation.mutateAsync(contactId);
-      // Success/error handling is done in the hook
-    } catch {
-      // Error already handled in hook, just reset loading state
+      toast.success('Contact unlocked successfully!');
+    } catch (error) {
+      // Check if it's a limit error
+      if (error instanceof Error && error.message.includes('Daily limit reached')) {
+        setShowUpgradeModal(true);
+      } else {
+        toast.error('Failed to unlock contact. Please try again.');
+      }
     } finally {
       setUnlockingContactId(null);
+    }
+  };
+
+  const handleUpgrade = async (tier: UserTier) => {
+    try {
+      const result = await upgradeUserTier(tier);
+      
+      if (result.status === 'ERROR') {
+        throw new Error(result.message);
+      }
+
+      // Refresh user data and usage
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['db-user'] }),
+        queryClient.invalidateQueries({ queryKey: ['daily-usage'] }),
+        queryClient.invalidateQueries({ queryKey: ['can-unlock'] }),
+      ]);
+
+      toast.success(`Successfully upgraded to ${tier}!`);
+      setShowUpgradeModal(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to upgrade');
+      throw error;
     }
   };
 
@@ -252,9 +296,9 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="w-full gap-2"
+                            className={`w-full gap-2 ${!canUnlock && unlockingContactId !== contact.id ? 'opacity-50 cursor-pointer' : ''}`}
                             onClick={() => handleUnlock(contact.id)}
-                            disabled={!canUnlock || unlockingContactId === contact.id}
+                            disabled={unlockingContactId === contact.id}
                           >
                             {unlockingContactId === contact.id ? (
                               <>
@@ -319,6 +363,17 @@ export function AgencyDetailModern({ agencyId }: AgencyDetailModernProps) {
           </>
         )}
       </div>
+
+      {/* Upgrade Modal */}
+      {user && (
+        <UpgradeModal
+          isOpen={showUpgradeModal}
+          onClose={() => setShowUpgradeModal(false)}
+          currentTier={user.tier}
+          onUpgrade={handleUpgrade}
+          tierLimits={TIER_LIMITS}
+        />
+      )}
     </div>
   );
 }
