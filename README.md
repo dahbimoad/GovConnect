@@ -8,7 +8,7 @@
 
 ## Overview
 
-GovConnect is a comprehensive contact management system designed for government sector professionals. It provides secure access to 1,875+ government agencies and 8,400+ contacts with intelligent daily usage limits and tier-based access control.
+GovConnect is a comprehensive contact management system designed for government sector professionals. It provides secure access to 1,875+ government agencies and 5,786 contacts with intelligent daily usage limits and tier-based access control.
 
 ---
 
@@ -39,7 +39,7 @@ GovConnect is a comprehensive contact management system designed for government 
 - Admin CRUD operations + CSV import
 
 ### 👥 Contact Management
-- Access to 8,400+ government contacts
+- Access to 5,786 government contacts
 - Smart unlock system with daily limits
 - Search by name, email, title, department
 - Contact details revealed on unlock
@@ -244,7 +244,7 @@ pnpm db:generate      # Generate Prisma client
 pnpm db:migrate       # Run migrations
 pnpm db:push          # Push schema changes
 pnpm db:studio        # Open Prisma Studio GUI
-pnpm db:seed          # Seed with 1,875 agencies + 8,400 contacts
+pnpm db:seed          # Seed database
 ```
 
 ---
@@ -253,7 +253,7 @@ pnpm db:seed          # Seed with 1,875 agencies + 8,400 contacts
 
 ✅ User authentication with OAuth  
 ✅ 1,875 government agencies  
-✅ 8,400+ government contacts  
+✅ 5,786 government contacts  
 ✅ Daily usage limits (50/500/unlimited)  
 ✅ Multi-tier subscription system  
 ✅ Admin dashboard with full CRUD  
