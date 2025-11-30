@@ -89,32 +89,35 @@ export function UnlockedContactsGrid() {
     <div className="space-y-6">
       {/* Search & Sort Controls */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" aria-hidden="true" />
-            <Input
-              placeholder="Search by name, email, title, agency..."
-              value={search}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              className="pl-10 h-11"
-              aria-label="Search unlocked contacts by name, email, title, or agency"
-              role="searchbox"
-              type="search"
-            />
-            {search && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
-                onClick={() => handleSearchChange('')}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
-          <div className="flex gap-2">
+        {/* Search Bar */}
+        <div className="relative w-full">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" aria-hidden="true" />
+          <Input
+            placeholder="Search by name, email, title, agency..."
+            value={search}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            className="pl-10 h-11"
+            aria-label="Search unlocked contacts by name, email, title, or agency"
+            role="searchbox"
+            type="search"
+          />
+          {search && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
+              onClick={() => handleSearchChange('')}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
+        
+        {/* Filters and Sort */}
+        <div className="flex flex-col sm:flex-row gap-2">
+          <div className="grid grid-cols-2 sm:flex gap-2 flex-1">
             <Select value={stateFilter} onValueChange={(value) => { setStateFilter(value); setPage(1); }}>
-              <SelectTrigger className="w-full sm:w-[140px] h-11" aria-label="Filter by state">
+              <SelectTrigger className="h-11" aria-label="Filter by state">
                 <SelectValue placeholder="State" />
               </SelectTrigger>
               <SelectContent>
@@ -127,7 +130,7 @@ export function UnlockedContactsGrid() {
               </SelectContent>
             </Select>
             <Select value={typeFilter} onValueChange={(value) => { setTypeFilter(value); setPage(1); }}>
-              <SelectTrigger className="w-full sm:w-[140px] h-11" aria-label="Filter by agency type">
+              <SelectTrigger className="h-11" aria-label="Filter by agency type">
                 <SelectValue placeholder="Type" />
               </SelectTrigger>
               <SelectContent>
@@ -139,19 +142,19 @@ export function UnlockedContactsGrid() {
                 ))}
               </SelectContent>
             </Select>
-            <Select value={sortBy} onValueChange={handleSortChange}>
-              <SelectTrigger className="w-full sm:w-[200px] h-11">
-                <ArrowUpDown className="h-4 w-4 mr-2" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="recent">Recently Unlocked</SelectItem>
-                <SelectItem value="firstName">First Name (A-Z)</SelectItem>
-                <SelectItem value="lastName">Last Name (A-Z)</SelectItem>
-                <SelectItem value="agency">Agency Name</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
+          <Select value={sortBy} onValueChange={handleSortChange}>
+            <SelectTrigger className="h-11 sm:w-[200px]">
+              <ArrowUpDown className="h-4 w-4 mr-2 shrink-0" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="recent">Recently Unlocked</SelectItem>
+              <SelectItem value="firstName">First Name (A-Z)</SelectItem>
+              <SelectItem value="lastName">Last Name (A-Z)</SelectItem>
+              <SelectItem value="agency">Agency Name</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Results Count */}
