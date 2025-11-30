@@ -154,6 +154,9 @@ export async function getAdminDashboardStats(): Promise<ActionsResponse<AdminSta
       // Tier distribution
       prisma.user.groupBy({
         by: ['tier'],
+        where: {
+          role: UserRole.USER,
+        },
         _count: {
           tier: true,
         },
