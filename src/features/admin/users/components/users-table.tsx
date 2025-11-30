@@ -71,8 +71,9 @@ export function UsersTable() {
     return (
         <div className="space-y-4">
             {/* Filters and Actions */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="relative flex-1">
+            <div className="flex flex-col gap-4">
+                {/* Search Bar */}
+                <div className="relative w-full">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                     <Input
                         placeholder="Search by email or name..."
@@ -84,39 +85,45 @@ export function UsersTable() {
                         type="search"
                     />
                 </div>
-                <div className="flex gap-2">
-                    <Select value={roleFilter} onValueChange={handleRoleFilterChange}>
-                        <SelectTrigger className="w-[130px]" aria-label="Filter by user role">
-                            <SelectValue placeholder="Role" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="ALL">All Roles</SelectItem>
-                            <SelectItem value={UserRole.USER}>User</SelectItem>
-                            <SelectItem value={UserRole.ADMIN}>Admin</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <Select value={tierFilter} onValueChange={handleTierFilterChange}>
-                        <SelectTrigger className="w-[130px]" aria-label="Filter by subscription tier">
-                            <SelectValue placeholder="Tier" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="ALL">All Tiers</SelectItem>
-                            <SelectItem value={UserTier.FREE}>Free</SelectItem>
-                            <SelectItem value={UserTier.PRO}>Pro</SelectItem>
-                            <SelectItem value={UserTier.ENTERPRISE}>Enterprise</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <Select value={statusFilter} onValueChange={handleStatusFilterChange}>
-                        <SelectTrigger className="w-[130px]" aria-label="Filter by user status">
-                            <SelectValue placeholder="Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="ALL">All Status</SelectItem>
-                            <SelectItem value={UserStatus.ACTIVE}>Active</SelectItem>
-                            <SelectItem value={UserStatus.SUSPENDED}>Suspended</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <CreateUserDialog />
+                
+                {/* Filters and Add Button */}
+                <div className="flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
+                    <div className="flex gap-2 flex-wrap sm:flex-nowrap">
+                        <Select value={roleFilter} onValueChange={handleRoleFilterChange}>
+                            <SelectTrigger className="w-full sm:w-[130px]" aria-label="Filter by user role">
+                                <SelectValue placeholder="Role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="ALL">All Roles</SelectItem>
+                                <SelectItem value={UserRole.USER}>User</SelectItem>
+                                <SelectItem value={UserRole.ADMIN}>Admin</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <Select value={tierFilter} onValueChange={handleTierFilterChange}>
+                            <SelectTrigger className="w-full sm:w-[130px]" aria-label="Filter by subscription tier">
+                                <SelectValue placeholder="Tier" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="ALL">All Tiers</SelectItem>
+                                <SelectItem value={UserTier.FREE}>Free</SelectItem>
+                                <SelectItem value={UserTier.PRO}>Pro</SelectItem>
+                                <SelectItem value={UserTier.ENTERPRISE}>Enterprise</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <Select value={statusFilter} onValueChange={handleStatusFilterChange}>
+                            <SelectTrigger className="w-full sm:w-[130px]" aria-label="Filter by user status">
+                                <SelectValue placeholder="Status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="ALL">All Status</SelectItem>
+                                <SelectItem value={UserStatus.ACTIVE}>Active</SelectItem>
+                                <SelectItem value={UserStatus.SUSPENDED}>Suspended</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="w-full sm:w-auto">
+                        <CreateUserDialog />
+                    </div>
                 </div>
             </div>
 

@@ -14,6 +14,7 @@ import {
     SidebarMenuItem,
     SidebarMenuSub,
     SidebarMenuSubItem,
+    useSidebar,
 } from './ui/sidebar';
 import {
     Collapsible,
@@ -25,6 +26,14 @@ export default function DashboardNavItems() {
     const { data: user, isLoading } = useDbUser();
     const { pending } = useLinkStatus();
     const pathname = usePathname();
+    const { isMobile, setOpenMobile } = useSidebar();
+    
+    // Close mobile sidebar on navigation
+    const handleLinkClick = () => {
+        if (isMobile) {
+            setOpenMobile(false);
+        }
+    };
 
     // Show different navigation based on role
     const tabs = useMemo(() => {
@@ -73,6 +82,7 @@ export default function DashboardNavItems() {
                                             <Link
                                                 href={child.url}
                                                 prefetch={false}
+                                                onClick={handleLinkClick}
                                             >
                                                 <child.icon
                                                     className={cn(
@@ -107,7 +117,7 @@ export default function DashboardNavItems() {
                         tooltip={item.title}
                         className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground transition-colors"
                     >
-                        <Link href={item.url} as={item.url} prefetch={false}>
+                        <Link href={item.url} as={item.url} prefetch={false} onClick={handleLinkClick}>
                             <item.icon
                                 className={cn(
                                     'size-4 transition-colors',

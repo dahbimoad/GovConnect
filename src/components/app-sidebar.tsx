@@ -80,7 +80,7 @@ export default function AppSidebar() {
     const BadgeIcon = style.badge.icon;
     
     return (
-        <Sidebar collapsible="icon" className={style.className}>
+        <Sidebar collapsible="icon" className={cn("bg-sidebar", style.className)}>
             <SidebarHeader className={cn("border-b border-sidebar-border h-[57px] flex items-center justify-center group-data-[collapsible=icon]:px-0 px-4", style.headerGlow)}>
                 <SidebarMenu>
                     <SidebarMenuItem className="list-none">
