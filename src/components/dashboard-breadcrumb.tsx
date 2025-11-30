@@ -220,12 +220,12 @@ export default function DashboardBreadcrumb() {
 
                     acc.push(
                         <Fragment key={navItem.title + path}>
-                            <BreadcrumbItem>
+                            <BreadcrumbItem className="min-w-0 shrink">
                                 <BreadcrumbLink asChild>
-                                    <Link href={path}>
+                                    <Link href={path} className="block min-w-0">
                                         <Badge
                                             variant={'outline'}
-                                            className="rounded-lg p-1.5 px-3 text-sm font-medium text-muted-foreground hover:text-brand"
+                                            className="rounded-lg p-1.5 px-2 md:px-3 text-xs md:text-sm font-medium text-muted-foreground hover:text-brand truncate max-w-[120px] md:max-w-none"
                                         >
                                             {displayTitle}
                                         </Badge>
@@ -233,7 +233,7 @@ export default function DashboardBreadcrumb() {
                                 </BreadcrumbLink>
                             </BreadcrumbItem>
                             {index < pathSegments.length - 1 && (
-                                <BreadcrumbSeparator>/</BreadcrumbSeparator>
+                                <BreadcrumbSeparator className="shrink-0">/</BreadcrumbSeparator>
                             )}
                         </Fragment>
                     );
@@ -255,18 +255,18 @@ export default function DashboardBreadcrumb() {
     const homeLink = '/dashboard';
 
     return (
-        <Breadcrumb>
-            <BreadcrumbList>
-                <BreadcrumbItem>
+        <Breadcrumb className="overflow-hidden">
+            <BreadcrumbList className="flex-nowrap overflow-hidden">
+                <BreadcrumbItem className="shrink-0">
                     <BreadcrumbLink asChild>
                         <Link href={homeLink}>
                             <Badge
                                 variant={'outline'}
-                                className="rounded-lg p-2 text-sm font-medium text-muted-foreground hover:text-brand"
+                                className="rounded-lg p-2 text-xs md:text-sm font-medium text-muted-foreground hover:text-brand"
                             >
                                 <Home
                                     aria-hidden="true"
-                                    className="stroke-3 size-4"
+                                    className="stroke-3 size-3 md:size-4"
                                 />
                                 <span className="sr-only">Home</span>
                             </Badge>
@@ -274,7 +274,7 @@ export default function DashboardBreadcrumb() {
                     </BreadcrumbLink>
                 </BreadcrumbItem>
                 {breadcrumbItems.length > 0 && (
-                    <BreadcrumbSeparator>/</BreadcrumbSeparator>
+                    <BreadcrumbSeparator className="shrink-0">/</BreadcrumbSeparator>
                 )}
                 {breadcrumbItems.map((item) => item)}
             </BreadcrumbList>

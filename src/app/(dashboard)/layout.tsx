@@ -21,10 +21,10 @@ export default async function DashboardLayout({
         <SidebarProvider defaultOpen={true}>
             <AppSidebar />
             <SidebarInset>
-                <header className="sticky top-0 z-10 flex h-[57px] items-center border-b bg-card px-4 shadow-sm">
+                <header className="sticky top-0 z-10 flex h-[57px] items-center border-b bg-card px-2 sm:px-4 shadow-sm">
                     <DashboardHeader />
                 </header>
-                <main className="flex-1 p-4 md:p-6">{children}</main>
+                <main className="flex-1 p-3 sm:p-4 md:p-6">{children}</main>
             </SidebarInset>
         </SidebarProvider>
     );
